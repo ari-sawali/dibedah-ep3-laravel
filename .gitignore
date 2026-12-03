@@ -1,0 +1,6 @@
+node_modules/
+out/
+vo/
+raw_mix.wav
+agy-prompt.txt
+agy-prompt2.txt

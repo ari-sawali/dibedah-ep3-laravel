@@ -1,0 +1,785 @@
+{
+ "fps": 30,
+ "dur": 138.48,
+ "vo": [
+  {
+   "file": "f1.wav",
+   "start": 0.1,
+   "dur": 11.196
+  },
+  {
+   "file": "f2.wav",
+   "start": 11.546,
+   "dur": 16.419
+  },
+  {
+   "file": "f3.wav",
+   "start": 28.215,
+   "dur": 18.551
+  },
+  {
+   "file": "f4.wav",
+   "start": 47.016,
+   "dur": 4.901
+  },
+  {
+   "file": "f5.wav",
+   "start": 52.167,
+   "dur": 19.698
+  },
+  {
+   "file": "f6.wav",
+   "start": 72.115,
+   "dur": 14.371
+  },
+  {
+   "file": "f7.wav",
+   "start": 86.736,
+   "dur": 23.325
+  },
+  {
+   "file": "f8.wav",
+   "start": 110.311,
+   "dur": 27.816
+  }
+ ],
+ "bounds": [
+  11.55,
+  28.21,
+  47.02,
+  52.17,
+  72.11,
+  86.74,
+  110.31
+ ],
+ "ev": {
+  "rust_in": 1.25,
+  "go_in": 2.4,
+  "stamp_otwell": 6.0,
+  "x18_slam": 10.15,
+  "term_in": 11.95,
+  "compile0": 16.75,
+  "binary_slam": 22.95,
+  "no_interp": 25.15,
+  "chips0": 31.52,
+  "ai_stat": 37.81,
+  "skill_badge": 41.81,
+  "beta_stamp": 47.87,
+  "blade_x": 48.77,
+  "rollback_x": 50.57,
+  "go_panel": 52.52,
+  "zero_chip": 60.37,
+  "vs_in": 62.57,
+  "count0": 77.71,
+  "rust_slam": 79.71,
+  "php_in": 83.41,
+  "bench_x18": 85.11,
+  "lat_in": 89.74,
+  "cpu_in": 95.04,
+  "ram_in": 97.84,
+  "murah_in": 105.04,
+  "verdict_in": 110.71,
+  "fw_chips": 116.51,
+  "stable_in": 124.51,
+  "question_in": 134.61,
+  "logo_in": 134.61,
+  "final": 137.73
+ },
+ "sfx": [
+  {
+   "t": 0.0,
+   "type": "impact",
+   "gain": 0.7
+  },
+  {
+   "t": 11.25,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 27.91,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 46.720000000000006,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 51.870000000000005,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 71.81,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 86.44,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 110.01,
+   "type": "whoosh",
+   "d": 0.5,
+   "gain": 0.55
+  },
+  {
+   "t": 11.55,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 28.21,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 47.02,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 52.17,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 72.11,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 86.74,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 110.31,
+   "type": "thud",
+   "gain": 0.3
+  },
+  {
+   "t": 1.25,
+   "type": "thud",
+   "gain": 0.7
+  },
+  {
+   "t": 2.4,
+   "type": "thud",
+   "gain": 0.7
+  },
+  {
+   "t": 6.0,
+   "type": "impact",
+   "gain": 0.75
+  },
+  {
+   "t": 6.0,
+   "type": "bell",
+   "f": 392,
+   "gain": 0.4
+  },
+  {
+   "t": 10.15,
+   "type": "impact",
+   "gain": 0.85
+  },
+  {
+   "t": 10.15,
+   "type": "clap",
+   "gain": 0.55
+  },
+  {
+   "t": 16.75,
+   "type": "ticks",
+   "d": 6.199999999999999,
+   "step": 0.09,
+   "gain": 0.3
+  },
+  {
+   "t": 22.95,
+   "type": "thud",
+   "gain": 0.75
+  },
+  {
+   "t": 22.95,
+   "type": "bell",
+   "f": 523,
+   "gain": 0.4
+  },
+  {
+   "t": 25.15,
+   "type": "glitch",
+   "d": 0.4,
+   "gain": 0.5
+  },
+  {
+   "t": 31.52,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 31.94,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 32.36,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 32.78,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 33.2,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 33.62,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 34.04,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 37.81,
+   "type": "ticks",
+   "d": 1.6,
+   "step": 0.08,
+   "gain": 0.3
+  },
+  {
+   "t": 39.46,
+   "type": "bell",
+   "f": 659,
+   "gain": 0.4
+  },
+  {
+   "t": 41.81,
+   "type": "sparkle",
+   "gain": 0.5
+  },
+  {
+   "t": 47.87,
+   "type": "thud",
+   "gain": 0.7
+  },
+  {
+   "t": 48.77,
+   "type": "lock",
+   "gain": 0.5
+  },
+  {
+   "t": 50.57,
+   "type": "lock",
+   "gain": 0.5
+  },
+  {
+   "t": 60.37,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 60.37,
+   "type": "bell",
+   "f": 587,
+   "gain": 0.35
+  },
+  {
+   "t": 62.57,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.5
+  },
+  {
+   "t": 77.71,
+   "type": "ticks",
+   "d": 2.0,
+   "step": 0.07,
+   "gain": 0.35
+  },
+  {
+   "t": 79.71,
+   "type": "thud",
+   "gain": 0.8
+  },
+  {
+   "t": 79.71,
+   "type": "bell",
+   "f": 392,
+   "gain": 0.45
+  },
+  {
+   "t": 83.41,
+   "type": "thud",
+   "gain": 0.55
+  },
+  {
+   "t": 84.31,
+   "type": "riser",
+   "d": 0.8,
+   "gain": 0.55
+  },
+  {
+   "t": 85.11,
+   "type": "impact",
+   "gain": 0.9
+  },
+  {
+   "t": 85.11,
+   "type": "clap",
+   "gain": 0.6
+  },
+  {
+   "t": 95.04,
+   "type": "ticks",
+   "d": 1.7,
+   "step": 0.08,
+   "gain": 0.3
+  },
+  {
+   "t": 97.84,
+   "type": "ticks",
+   "d": 1.7,
+   "step": 0.08,
+   "gain": 0.3
+  },
+  {
+   "t": 105.04,
+   "type": "bell",
+   "f": 523,
+   "gain": 0.4
+  },
+  {
+   "t": 116.51,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 116.81,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 117.11,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 134.61,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 134.89000000000001,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 135.17000000000002,
+   "type": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 137.73,
+   "type": "sparkle",
+   "gain": 0.5
+  }
+ ],
+ "music": {
+  "bpm": 100,
+  "bars": [
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E"
+  ],
+  "breaks": [
+   [
+    52.17,
+    53.370000000000005
+   ]
+  ],
+  "build": [
+   82.91,
+   84.31
+  ],
+  "final": 137.73,
+  "arp_from": 2.0,
+  "hat_from": 1.2,
+  "clap_from": 4.8,
+  "final_chord": "Am"
+ },
+ "captions": [
+  {
+   "start": 0.1,
+   "end": 2.05,
+   "text": "Laravel baru aja rilis"
+  },
+  {
+   "start": 2.05,
+   "end": 3.99,
+   "text": "di Rust dan Go."
+  },
+  {
+   "start": 3.99,
+   "end": 5.45,
+   "text": "Bukan project komunitas,"
+  },
+  {
+   "start": 5.45,
+   "end": 7.89,
+   "text": "ini resmi dari Taylor Otwell."
+  },
+  {
+   "start": 7.89,
+   "end": 8.86,
+   "text": "Dan benchmark-nya,"
+  },
+  {
+   "start": 8.86,
+   "end": 11.3,
+   "text": "PHP-nya kalah 18 kali lipat."
+  },
+  {
+   "start": 11.55,
+   "end": 14.53,
+   "text": "Laravel Rust, beta sejak 1 Desember."
+  },
+  {
+   "start": 14.53,
+   "end": 18.01,
+   "text": "Framework-nya ditulis ulang dari nol pakai Rust,"
+  },
+  {
+   "start": 18.01,
+   "end": 21.0,
+   "text": "basisnya Axum dan Tokio, full async,"
+  },
+  {
+   "start": 21.0,
+   "end": 22.49,
+   "text": "dan hasil compile-nya"
+  },
+  {
+   "start": 22.49,
+   "end": 24.48,
+   "text": "cuma satu file binary."
+  },
+  {
+   "start": 24.48,
+   "end": 25.97,
+   "text": "Nggak ada interpreter,"
+  },
+  {
+   "start": 25.97,
+   "end": 27.97,
+   "text": "nggak ada boot cycle."
+  },
+  {
+   "start": 28.21,
+   "end": 31.03,
+   "text": "Fiturnya hampir setara Laravel PHP:"
+  },
+  {
+   "start": 31.03,
+   "end": 34.4,
+   "text": "routing, ORM, queue, mail, auth, session,"
+  },
+  {
+   "start": 34.4,
+   "end": 37.77,
+   "text": "sampai Inertia buat React dan Vue."
+  },
+  {
+   "start": 37.77,
+   "end": 39.46,
+   "text": "Uniknya, mayoritas kodenya"
+  },
+  {
+   "start": 39.46,
+   "end": 41.14,
+   "text": "ditulis AI agent,"
+  },
+  {
+   "start": 41.14,
+   "end": 43.39,
+   "text": "dan tiap aplikasi baru"
+  },
+  {
+   "start": 43.39,
+   "end": 46.77,
+   "text": "udah dibekali skill buat AI agent."
+  },
+  {
+   "start": 47.02,
+   "end": 48.32,
+   "text": "Tapi ini masih beta."
+  },
+  {
+   "start": 48.32,
+   "end": 49.3,
+   "text": "Belum ada Blade,"
+  },
+  {
+   "start": 49.3,
+   "end": 50.94,
+   "text": "migration baru bisa maju doang,"
+  },
+  {
+   "start": 50.94,
+   "end": 51.92,
+   "text": "belum bisa rollback."
+  },
+  {
+   "start": 52.17,
+   "end": 54.76,
+   "text": "Sehari setelahnya, Laravel Go nyusul."
+  },
+  {
+   "start": 54.76,
+   "end": 57.35,
+   "text": "Isinya setara, tapi dibangun murni"
+  },
+  {
+   "start": 57.35,
+   "end": 59.94,
+   "text": "di atas library bawaan Go,"
+  },
+  {
+   "start": 59.94,
+   "end": 62.02,
+   "text": "tanpa framework pihak ketiga."
+  },
+  {
+   "start": 62.02,
+   "end": 65.13,
+   "text": "Kata Otwell: Rust buat kecepatan maksimal,"
+  },
+  {
+   "start": 65.13,
+   "end": 68.24,
+   "text": "Go buat yang hampir sama kencang"
+  },
+  {
+   "start": 68.24,
+   "end": 69.79,
+   "text": "tapi bahasanya simpel"
+  },
+  {
+   "start": 69.79,
+   "end": 71.87,
+   "text": "dan compile-nya hitungan detik."
+  },
+  {
+   "start": 72.11,
+   "end": 73.99,
+   "text": "Benchmark resmi Laravel,"
+  },
+  {
+   "start": 73.99,
+   "end": 77.11,
+   "text": "aplikasi dan server yang sama:"
+  },
+  {
+   "start": 77.11,
+   "end": 78.99,
+   "text": "Laravel Rust tembus"
+  },
+  {
+   "start": 78.99,
+   "end": 81.49,
+   "text": "1.774 request per detik."
+  },
+  {
+   "start": 81.49,
+   "end": 83.99,
+   "text": "Laravel PHP? Cuma 97."
+  },
+  {
+   "start": 83.99,
+   "end": 86.49,
+   "text": "Itu 18 kali lipat."
+  },
+  {
+   "start": 86.74,
+   "end": 89.51,
+   "text": "Tapi jujur-jujuran: di beban normal,"
+  },
+  {
+   "start": 89.51,
+   "end": 92.29,
+   "text": "latency semua framework mirip-mirip aja."
+  },
+  {
+   "start": 92.29,
+   "end": 94.51,
+   "text": "Menangnya Rust di resource:"
+  },
+  {
+   "start": 94.51,
+   "end": 98.95,
+   "text": "CPU cuma 4 persen dan RAM 16 MB,"
+  },
+  {
+   "start": 98.95,
+   "end": 104.51,
+   "text": "lawan PHP yang 52 persen CPU dan 134 MB RAM."
+  },
+  {
+   "start": 104.51,
+   "end": 107.84,
+   "text": "Artinya biaya server jauh lebih murah,"
+  },
+  {
+   "start": 107.84,
+   "end": 110.06,
+   "text": "dan tahan lonjakan traffic."
+  },
+  {
+   "start": 110.31,
+   "end": 112.23,
+   "text": "Laravel PHP mati? Nggak."
+  },
+  {
+   "start": 112.23,
+   "end": 115.59,
+   "text": "Otwell janji rilis mingguan PHP tetap jalan,"
+  },
+  {
+   "start": 115.59,
+   "end": 117.98,
+   "text": "tiga framework ini dikembangkan barengan."
+  },
+  {
+   "start": 117.98,
+   "end": 119.9,
+   "text": "Jadi nggak ada alasan"
+  },
+  {
+   "start": 119.9,
+   "end": 121.82,
+   "text": "rewrite aplikasi lo sekarang."
+  },
+  {
+   "start": 121.82,
+   "end": 123.26,
+   "text": "Statusnya masih beta,"
+  },
+  {
+   "start": 123.26,
+   "end": 125.18,
+   "text": "versi stabilnya baru datang"
+  },
+  {
+   "start": 125.18,
+   "end": 128.06,
+   "text": "sekitar 6 sampai 8 minggu lagi."
+  },
+  {
+   "start": 128.06,
+   "end": 129.97,
+   "text": "Skill Laravel lo sekarang"
+  },
+  {
+   "start": 129.97,
+   "end": 132.37,
+   "text": "bisa pindah ke bahasa compiled,"
+  },
+  {
+   "start": 132.37,
+   "end": 134.29,
+   "text": "itu aja udah gede."
+  },
+  {
+   "start": 134.29,
+   "end": 138.13,
+   "text": "Lo tim Rust, tim Go, atau tetap PHP?"
+  }
+ ]
+}
