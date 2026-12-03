@@ -1,0 +1,81 @@
+You are editing a Remotion project (React + TypeScript) in the current directory. REWRITE src/Main.tsx completely (v3 design). Do not touch any other file. Do not run npm install.
+
+PROJECT: DIBEDAH Ep3 "Laravel Rust & Laravel Go", 1080x1920, 30fps, Indonesian explainer. You are matching the design system of a reference Remotion explainer EXACTLY (beige cards, orange highlight bars with serif italic, hard shadows, scene counter). An earlier draft theme exists in the file — replace it wholesale, but you may reuse the helper functions and the ElephantIcon/CrabIcon SVG components if present (restyle their colors per below).
+
+TIMING: src/cues.json = {fps, dur, vo[], bounds[7] (absolute starts of the 8 narration segments; scene starts = [0, ...bounds]), ev{...} absolute event times, captions[{start,end,text}], sfx, music}. The composition keeps 8 Sequences (one per narration segment), but VISUALLY there are 14 scenes: some segments contain internal stages switched by absolute ev times. In each scene component useCurrentFrame() is LOCAL to its Sequence; convert with fr(absSeconds - segmentStart).
+
+VISUAL SCENE BOUNDARIES (absolute seconds, compute from cues in code):
+V = [0, bounds[0], ev.compile0, ev.binary_slam, bounds[1], ev.ai_stat, bounds[2], bounds[3], ev.zero_chip, bounds[4], bounds[5], ev.cpu_in, bounds[6], ev.question_in]
+Visual scenes 1..14 start at V[0..13]. Segment mapping: seg1=V1; seg2 stages V2 (from bounds[0]), V3 (from ev.compile0), V4 (from ev.binary_slam); seg3 stages V5 (bounds[1]), V6 (ev.ai_stat); seg4=V7; seg5 stages V8 (bounds[3]), V9 (ev.zero_chip); seg6=V10; seg7 stages V11 (bounds[5]), V12 (ev.cpu_in); seg8 stages V13 (bounds[6]), V14 (ev.question_in).
+
+FONTS (load all via FontFace + staticFile, like before): 'Pop' pop-900.woff2 (900) + pop-600.woff2 (600); 'Mono' mono-700.woff2 + mono-400.woff2; NEW 'Serif' serif-700i.woff2 (weight 700, style italic) + serif-900i.woff2 (weight 900, style italic). Headline grotesque = Pop 900 with letterSpacing -1.
+
+PALETTE (exact):
+BG '#EAE0CB'; dot grid dots 'rgba(23,20,15,0.13)' radius 2.5 spacing 30 across full frame (SVG pattern of circles, static).
+INK '#17140F'; CARD '#FCF8ED'; ORANGE '#D96C33'; ORANGE_D '#B8551F'; RED '#D92B1F'; CRAB red '#E8442E'; MUT taupe '#A79B83'; GREEN '#1E9E6A'; GREEN_BG '#DDEEDD'; GREEN_TX '#2E7D4F'; LILAC tile '#DCD9EC'; PEACH tile '#F8E7D7'; CODE bg '#1D1A16'; code text '#F3EDDF'; code muted '#9A917F'.
+
+CARD STYLE (everywhere): background CARD, border '2.5px solid INK', borderRadius 26, boxShadow '0 9px 0 rgba(23,20,15,1)'. Small chips/pills: border '2px solid INK', boxShadow '4px 4px 0 rgba(23,20,15,1)', borderRadius 999 unless noted.
+STICKER component: rotated (-6deg or 6deg), bold Pop 900 text in white, thick INK border (2.5px), boxShadow '5px 5px 0 rgba(23,20,15,1)', borderRadius 14, padding '10px 22px', spring slam entrance with overshoot + tiny shake.
+
+TOP BAR (persistent, replaces old Header; rendered in Main above scenes, uses GLOBAL frame):
+- Row 1 (top:54, left/right 60): left wordmark "DIBEDAH" Pop 900 size 38 INK + ORANGE "_" + blinking orange block (steps by frame). Right: pill INK bg, CREAM text Mono 700 size 24: "EP.03 · LARAVEL RUST & GO", borderRadius 999, padding '10px 22px'.
+- Row 2 (top:126, left/right 60): left counter pill: CARD bg, 2.5px INK border, radius 999, padding '8px 20px', Mono 700 size 27 INK, text `${visualIndex+1}/14`. Right: 14 segment pills in a row (each width 46, height 17, borderRadius 9, border '2px solid INK', background CARD, overflow hidden) — fill level per segment: segments before current = full ORANGE fill; current = ORANGE fill width = progress through that visual scene (0-100%); later = empty. Implement fill as inner div width %.
+- Compute visualIndex + progress from global frame seconds and V (build V from cues inside Main).
+
+HEADLINE component: props: parts = array of {t: string, k: 'ink'|'muted'|'bar'|'serifMuted'}, size (default 64), delay. Renders words with kinetic mask-reveal per word (spring, stagger 3 frames) in a centered flex-wrap row, Pop 900 INK for 'ink', Pop 900 MUT for 'muted', 'serifMuted' = Serif italic 700 MUT, 'bar' = Serif italic 900, color '#FFFFFF', background ORANGE, padding '4px 20px 8px', borderRadius 6, position relative, with 4 selection handles: 11px white squares with 2px INK border at the bar's corners (top-left, top-right, bottom-left, bottom-right, offset -7px). The bar sweeps in (scaleX spring from 0, transformOrigin left) slightly after its words would appear — simply include it in the stagger order.
+
+CODE PANEL component: props {title, children lines, frame, delay}: container width 880, bg CODE, borderRadius 22, border '2.5px solid INK', boxShadow '0 9px 0 rgba(23,20,15,1)'; header row: 3 dots (12px circles: '#FF5F57', '#FEBC2E', '#28C840') + Mono 400 size 23 color code muted with the title (file path); divider line 'rgba(255,255,255,0.08)'; body padding 26px 30px; lines Mono 700 size 30 color code text, staggered reveal. Token highlight: <Tok> = span bg ORANGE, color '#FFF', padding '2px 10px', borderRadius 6, Mono 700.
+
+ICON TILES: Tile component {bg, children, size ~190}: rounded 30, border '2.5px solid INK', bg tile color, centered content, boxShadow '5px 5px 0 rgba(23,20,15,1)'. ElephantIcon: restyle fill '#83838E' (grey), ear darker '#6E6E78'. CrabIcon: fill CRAB '#E8442E', eye dots INK. GoTile: INK bg tile with "Go" Pop 900 size 84 color CARD.
+
+CAPTIONS: unchanged position (bottom:552, ends ~71% height), restyle: bg INK, color '#FCF8ED', Pop 600 size 46, radius 22, padding '20px 34px', border '2.5px solid rgba(23,20,15,1)', boxShadow '6px 6px 0 rgba(23,20,15,0.9)'. Spring pop-in as before.
+
+WIPES: keep mechanics; palette pairs (panel colors) cycle [[ORANGE,BG],[INK,ORANGE],[BG,INK],[ORANGE_D,BG],[INK,BG],[ORANGE,INK],[BG,ORANGE]].
+
+SCENES (content EXACT; stage switches use LOCAL frames derived from the absolute stage starts):
+
+SEG1 / V1 HOOK:
+- Headline (y~215): parts: "Laravel" ink, "baru rilis di" ink — then second line: "Rust" bar, "dan" ink, "Go" bar. (Two-line headline, size 62.)
+- Main card (y~470, w 880, padding 34): inside row: CrabTile (PEACH, CrabIcon 120) + column: "Laravel" Pop 900 size 84 INK; orange pill (ORANGE bg, white Mono 700 27): "versi Rust". Sticker "BARU!" (ORANGE bg) at card top-right overlapping corner, in at ev.rust_in with slam.
+- Second card (y~740, w 880, padding 26): row: GoTile small (110) + "Laravel" Pop 900 size 60 + pill INK bg white mono "versi Go". Springs in at ev.go_in.
+- At ev.stamp_otwell: mono tag centered (bordered pill, CARD bg): "✓ RESMI DARI TAYLOR OTWELL — PEMBUAT LARAVEL" Mono 700 25 INK.
+- At ev.x18_slam (y~1080): row centered: small ElephantIcon (90) + "PHP-nya kalah" Mono MUT 30 + giant "18× LIPAT" Pop 900 size 105 color ORANGE — slam + shake.
+
+SEG2 (stages by local frame):
+V2 RELEASE (local 0 → ev.compile0): Headline: "Masih beta" bar + ", open source" muted. Release card (y~430, w 880, padding 32): row: calendar tile (w 190: header ORANGE with "DES" white Pop 900 30; body white: "1" Pop 900 size 92 INK; "2026" Mono 700 28 MUT; INK border, radius 20, hard shadow small) + column: Mono MUT 24 letterspaced "DIRILIS OLEH"; "Taylor Otwell" Pop 900 size 58 INK; Mono INK 26 "pembuat Laravel · framework ditulis ulang dari nol". Chips row under card (y~760): orange pill "BETA" (white Pop 900 28), green pill (GREEN_BG bg, GREEN_TX Mono 700 25, border GREEN_TX): "OPEN SOURCE · MIT".
+V3 TERMINAL (ev.compile0 → ev.binary_slam): Headline: "Rasanya" ink + "tetap Laravel" bar. Row of tiles centered (y~420): ElephantTile (LILAC, ElephantIcon 110) + "≈" Pop 900 size 54 ORANGE + CrabTile (PEACH, CrabIcon 110). CodePanel (y~640) title "terminal — laravel new": line1: "$ laravel new app " + Tok "--rust"; line2 muted: "compiling axum · tokio · async runtime"; progress track (bg 'rgba(255,255,255,0.12)', h 16, radius 8) with ORANGE fill ev.compile0→ev.binary_slam + Mono % at right.
+V4 BINARY (ev.binary_slam → end): Big card (y~430): "1 FILE BINARY" Pop 900 size 76 INK centered + Mono MUT sub "hasil compile: satu file executable" + small CrabIcon right side. Strike rows (y~760, y~880, w 820): white pill rows (CARD bg, INK border): Mono INK 30 "interpreter" / "boot cycle" with RED strike line drawing at ev.no_interp (+0.5s for second) + RED tag pill "NGGAK ADA" (RED bg white Mono 700 24) at right.
+
+SEG3:
+V5 FITUR (local 0 → ev.ai_stat): Headline: "Fiturnya" ink + "setara PHP" bar + muted "hampir". Chips grid (4+3, each w 200 h 116, CARD, INK border, radius 18, small hard shadow): Mono 700 26 INK label + orange dot: routing, ORM, queue, mail, auth, session, Inertia (Inertia chip: ORANGE bg, white text). Pop stagger from ev.chips0 step 14 frames. Under grid Mono MUT 25: "routing · ORM · queue · mail · auth · session · Inertia".
+V6 AI (ev.ai_stat → end): Headline: "Mayoritas kode" ink + "ditulis AI" bar. Big count-up "76%" Pop 900 size 170 ORANGE (0→76 over 1.6s from ev.ai_stat) + rocket-ish small CrabIcon beside. Mono INK 27 label: "commit framework ditulis AI agent (Amp)". At ev.skill_badge: INK pill (white Mono 700 26): "AI SKILLS INCLUDED — tiap app baru dibekali skill AI agent".
+
+SEG4 / V7 GAP:
+- Headline: "Masih beta" bar + muted "belum selesai" — wait, keep headline: "Tapi ini" ink + "masih beta" bar.
+- Rows (CARD, w 840, from y~470, gap 28, padding 26px 32px): row1 Mono INK 31 "Blade" + tag RED bg "BELUM ADA"; row2 "migration — forward only" + tag GREEN bg "BISA"; row3 "migration — rollback" + tag RED "BELUM BISA". Tags: white Mono 700 24, radius 10, padding '8px 18px'.
+- RED strikes across row1 text at ev.blade_x, row3 at ev.rollback_x.
+- Sticker "MASIH BETA" (RED bg) at ev.beta_stamp, positioned below rows right side (top ~980, right ~90), overlapping nothing.
+
+SEG5:
+V8 GO INTRO (local 0 → ev.zero_chip): small Mono MUT centered (y~230): "SEHARI SETELAHNYA — 2 DESEMBER". Main card mirror of V1 (y~330): GoTile + "Laravel" 84 + pill INK "versi Go" + sticker "BARU!" at ev.go_panel+0.3. Under card Mono INK 27 centered: "fiturnya setara versi Rust" (at +1.2s).
+V9 GO STDLIB/VS (ev.zero_chip → end): pills row: "stdlib net/http" + "goroutines" (CARD pills Mono 700 26 INK, orange dot). Big highlight: centered bar-style: Serif italic 900 white on ORANGE (size 54, padding '10px 28px', with handles): "0 framework pihak ketiga" slam at ev.zero_chip. VS card (y~700, w 880, padding 30) at ev.vs_in: row: left column (CrabTile small 120 + pill ORANGE "RUST" + bullets Mono INK 26: "kecepatan maksimal" / "rasa magical Laravel"), center "VS" Pop 900 40 ORANGE_D, right column (GoTile small + pill INK "GO" + bullets: "hampir sama kencang" / "bahasa simpel" / "compile hitungan detik"). Columns slide from opposite sides.
+
+SEG6 / V10 BENCHMARK:
+- Headline: "Benchmark" ink + "resmi Laravel" bar.
+- Big "18×" Pop 900 size 150 ORANGE centered (y~430) — slams at ev.bench_x18 with shake; small Mono MUT above it: "RUST VS PHP".
+- Chart card (y~640, w 880, padding 30): Mono MUT 23 letterspaced "REQUEST / DETIK · K6"; row PHP: "PHP" Pop 900 34 INK (w 110) + track: tiny INK bar (width 5.5%) + Mono 700 27 "97 req/s"; row Rust (from ev.count0): "Rust" Pop 900 34 + ORANGE bar filling to 100% (border INK 2px) + count-up number formatted "1.774 req/s" Mono 700 27 (count 0→1774 from ev.count0 to ev.rust_slam, format with dot thousands).
+- Table card (y~920, w 880, padding 22px 30px): 6 Mono rows size 24 INK (Rust row ORANGE_D bold, PHP row RED): "Laravel Rust — 1.774 req/s · median 65 ms · RAM 179 MB" / "Rocket — 1.623 req/s" / "Beego (Go) — 1.596 req/s" / "Rails — 253 req/s" / "Django — 183 req/s" / "Laravel PHP — 97 req/s · median 1.995 ms · RAM 481 MB". Stagger after ev.rust_slam.
+- Mono tag under table: bordered pill Mono 700 22: "BENCHMARK RESMI LARAVEL · SERVER 4 GB + MYSQL".
+- NO benchmark number for Laravel Go anywhere.
+
+SEG7:
+V11 LATENCY (local 0 → ev.cpu_in): Headline: "Tapi" ink + "jujur-jujuran" serifMuted. Latency card (y~480, w 880, padding 36): Mono MUT 24 "LATENCY · BEBAN NORMAL 50 REQ/S"; big "58–78 ms" Pop 900 size 96 INK; Mono INK 27 "semua framework mirip-mirip aja". Sticker "MIRIP!" (GREEN bg) overlapping card top-right at ev.lat_in + 0.4.
+V12 RESOURCE (ev.cpu_in → end): two chart cards in chart grammar: Card CPU (y~430): Mono MUT "CPU · BEBAN NORMAL"; rows: "Rust" + ORANGE bar 8% + "4,2%"; "PHP" + INK bar 100% + "52,4%" (count-ups from ev.cpu_in). Card RAM (y~700): "RAM": Rust 12% "16 MB", PHP 100% "134 MB" (from ev.ram_in). At ev.murah_in: Headline centered (y~1030): "Biaya server" ink + "jauh lebih murah" bar (size 50) + Mono MUT sub "dan tahan lonjakan traffic".
+
+SEG8:
+V13 BARENG (local 0 → ev.question_in): Headline: "Laravel PHP" ink + "mati?" ink; giant "NGGAK." Pop 900 size 165 ORANGE slam at ev.verdict_in+1.05 + shake; small ElephantIcon (110) beside it bobbing. At ev.fw_chips: tiles row centered (y~700): ElephantTile (LILAC) + label pill "PHP"; CrabTile (PEACH) + pill ORANGE "RUST"; GoTile + pill INK "GO"; between tiles small green check circles "✓" (GREEN bg white). Under: green pill (GREEN_BG, GREEN_TX Mono 700 26): "✓ DIKEMBANGKAN BARENGAN — RILIS MINGGUAN PHP TETAP JALAN". At ev.stable_in: pill CARD Mono INK 26: "STABLE ±6–8 MINGGU LAGI · AWAL 2027" (AMBER border? use INK border + AMBER bg '#F7D774' text INK).
+V14 CLOSING (ev.question_in → end; Part A fades out 12 frames): Headline: "Tim Rust," ink + "Tim Go," ink + "atau PHP?" serifMuted (size 58). Closing card (y~430, w 880, padding 36): DIBEDAH_ wordmark centered (Pop 900 84 INK + orange block); "Lo tim mana?" Pop 900 size 54 INK centered; three pills row: "TIM RUST" (ORANGE bg white), "TIM GO" (INK bg white), "TETAP PHP" (CARD bg INK) Pop 900 30, stagger pop from ev.question_in+0.2 step 8 frames; fake comment pill (CARD2 bg '#F1EAD6', INK border, radius 999, padding '18px 28px', Mono MUT 26 left-aligned): "💬 tulis di komentar..." — NO emoji; use text "tulis di komentar..." with a small speech-bubble SVG outline icon; buttons row: "Simpan" (CARD bg, INK text, Pop 900 32, radius 999, padding '16px 44px', hard shadow) + "+ Follow" (ORANGE bg, white text). Elephant + Crab small flanking the card bottom corners, bobbing.
+
+MAIN: Bg (dot grid), Audio mix.wav, 8 Sequences, TopBar (global frame), Captions (global frame), Wipes, fade-out last 14 frames to BG color. All scenes wrapped in Cam (keep subtle push-in).
+
+CONSTRAINTS: useCurrentFrame only; NO CSS animation/transition; NO Math.random (random('seed')); NO emojis anywhere; content above y=1330; key text >= 40px except mono labels/tags (>= 22px ok). Single file src/Main.tsx. Print "DONE" + one-line summary.

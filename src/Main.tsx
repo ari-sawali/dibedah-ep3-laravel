@@ -7,7 +7,6 @@ import {
   continueRender,
   delayRender,
   interpolate,
-  random,
   spring,
   staticFile,
   useCurrentFrame,
@@ -21,8 +20,8 @@ export const H = 1920;
 export const fr = (s: number) => Math.round(s * FPS);
 const clampO = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-export const spr = (frame: number, delay = 0, damping = 11, stiffness = 170) =>
-  spring({frame: Math.max(0, frame - delay), fps: FPS, config: {damping, stiffness, mass: 0.7}});
+export const spr = (frame: number, delay = 0, damping = 11, stiffness = 170, mass = 0.7) =>
+  spring({frame: Math.max(0, frame - delay), fps: FPS, config: {damping, stiffness, mass}});
 
 export const lin = (
   frame: number,
@@ -34,31 +33,60 @@ export const lin = (
 ) => interpolate(frame, [a, b], [from, to], {...clampO, easing});
 
 export const shake = (f: number, amp = 14) =>
-  f >= 0 && f < 14 ? (Math.sin(f * 2.4) * (14 - f)) / 14 * amp : 0;
+  f >= 0 && f < 14 ? ((Math.sin(f * 2.4) * (14 - f)) / 14) * amp : 0;
 
-export const squash = (f: number) => {
-  const k = Math.max(0, 1 - f / 10) * Math.cos(f * 0.9);
-  return {sx: 1 + 0.25 * k, sy: 1 - 0.25 * k};
+/* ---------------- V3 EDITORIAL PALETTE ---------------- */
+const BG = '#EAE0CB';
+const INK = '#17140F';
+const CARD = '#FCF8ED';
+const CARD2 = '#F1EAD6';
+const ORANGE = '#D96C33';
+const ORANGE_D = '#B8551F';
+const RED = '#D92B1F';
+const CRAB = '#E8442E';
+const MUT = '#A79B83';
+const GREEN = '#1E9E6A';
+const GREEN_BG = '#DDEEDD';
+const GREEN_TX = '#2E7D4F';
+const LILAC = '#DCD9EC';
+const PEACH = '#F8E7D7';
+const CODE = '#1D1A16';
+const CODE_TEXT = '#F3EDDF';
+const CODE_MUT = '#9A917F';
+const AMBER = '#F7D774';
+
+const CARD_STYLE: React.CSSProperties = {
+  background: CARD,
+  border: `2.5px solid ${INK}`,
+  borderRadius: 26,
+  boxShadow: '0 9px 0 rgba(23,20,15,1)',
+  boxSizing: 'border-box',
 };
 
-/* ---------------- LIGHT WARM EDITORIAL PALETTE ---------------- */
-const CREAM = '#F6F0E2';
-const CARD = '#FFFDF6';
-const CARD2 = '#FBF6EA';
-const INK = '#16130E';
-const ORANGE = '#E85D1F';
-const ORANGE_D = '#C24E12';
-const AMBER = '#F5A623';
-const LINE = '#E4D8BE';
-const MUT = '#7A7263';
-const RED = '#D92B1F';
-const GREEN = '#1F9D55';
-const PHP = '#2E2A26';
-const CODE = '#1D1A16';
+const PILL_SHADOW = '4px 4px 0 rgba(23,20,15,1)';
 
-const CARD_SHADOW = '0 12px 32px rgba(22, 19, 14, 0.07)';
 const fmtID = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
+/* ---------------- VISUAL SCENE BOUNDARIES ---------------- */
+const V_SECS: number[] = [
+  0,
+  cues.bounds[0],
+  cues.ev.compile0,
+  cues.ev.binary_slam,
+  cues.bounds[1],
+  cues.ev.ai_stat,
+  cues.bounds[2],
+  cues.bounds[3],
+  cues.ev.zero_chip,
+  cues.bounds[4],
+  cues.bounds[5],
+  cues.ev.cpu_in,
+  cues.bounds[6],
+  cues.ev.question_in,
+];
+const V_FRAMES = V_SECS.map(fr);
+
+/* ---------------- FONTS ---------------- */
 export const useFonts = () => {
   const [h] = React.useState(() => delayRender('fonts'));
   React.useEffect(() => {
@@ -67,6 +95,14 @@ export const useFonts = () => {
       new FontFace('Pop', `url(${staticFile('pop-600.woff2')})`, {weight: '600'}).load(),
       new FontFace('Mono', `url(${staticFile('mono-700.woff2')})`, {weight: '700'}).load(),
       new FontFace('Mono', `url(${staticFile('mono-400.woff2')})`, {weight: '400'}).load(),
+      new FontFace('Serif', `url(${staticFile('serif-700i.woff2')})`, {
+        weight: '700',
+        style: 'italic',
+      }).load(),
+      new FontFace('Serif', `url(${staticFile('serif-900i.woff2')})`, {
+        weight: '900',
+        style: 'italic',
+      }).load(),
     ])
       .then((fs) => {
         fs.forEach((x) => (document as unknown as {fonts: FontFaceSet}).fonts.add(x));
@@ -79,57 +115,18 @@ export const useFonts = () => {
   }, [h]);
 };
 
-export const KineticWords: React.FC<{
-  text: string;
-  frame: number;
-  delay?: number;
-  size: number;
-  color: string;
-  stagger?: number;
-  align?: string;
-}> = ({text, frame, delay = 0, size, color, stagger = 3, align = 'center'}) => (
-  <div
-    style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: align === 'left' ? 'flex-start' : 'center',
-      gap: size * 0.25,
-      fontFamily: 'Pop',
-      fontWeight: 900,
-      fontSize: size,
-      lineHeight: 1.05,
-      color,
-    }}
-  >
-    {text.split(' ').map((w, i) => {
-      const p = spr(frame, delay + i * stagger, 10, 190);
-      return (
-        <span key={i} style={{display: 'inline-block', overflow: 'hidden', paddingBottom: size * 0.12}}>
-          <span
-            style={{
-              display: 'inline-block',
-              transform: `translateY(${(1 - p) * 115}%) rotate(${(1 - p) * 5}deg)`,
-            }}
-          >
-            {w}
-          </span>
-        </span>
-      );
-    })}
-  </div>
-);
-
+/* ---------------- CAMERA ---------------- */
 const Cam: React.FC<{frame: number; dur: number; depth?: number; children: React.ReactNode}> = ({
   frame,
   dur,
-  depth = 0.35,
+  depth = 0.3,
   children,
 }) => {
-  const t = lin(frame, 0, dur, 0, 1, Easing.linear);
+  const t = lin(frame, 0, Math.max(1, dur), 0, 1, Easing.linear);
   return (
     <AbsoluteFill
       style={{
-        transform: `scale(${1 + 0.05 * depth * t}) translate(${-30 * depth * t}px, ${-14 * depth * t}px)`,
+        transform: `scale(${1 + 0.045 * depth * t}) translate(${-24 * depth * t}px, ${-12 * depth * t}px)`,
       }}
     >
       {children}
@@ -137,34 +134,86 @@ const Cam: React.FC<{frame: number; dur: number; depth?: number; children: React
   );
 };
 
-/* ---------------- FLAT ANIMAL ICONOGRAPHY ---------------- */
+/* ---------------- DOT GRID BACKGROUND ---------------- */
+const Bg: React.FC = () => (
+  <AbsoluteFill style={{background: BG}}>
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+      <defs>
+        <pattern id="v3-dotgrid" width={30} height={30} patternUnits="userSpaceOnUse">
+          <circle cx={15} cy={15} r={2.5} fill="rgba(23,20,15,0.13)" />
+        </pattern>
+      </defs>
+      <rect width={W} height={H} fill="url(#v3-dotgrid)" />
+    </svg>
+  </AbsoluteFill>
+);
+
+/* ---------------- SVG ICONS & TILES ---------------- */
+const CheckIcon: React.FC<{size?: number; color?: string; strokeWidth?: number}> = ({
+  size = 22,
+  color = INK,
+  strokeWidth = 3.2,
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{display: 'block', flexShrink: 0}}>
+    <path
+      d="M4.5 12.5L9.5 17.5L19.5 6.5"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const ApproxIcon: React.FC<{size?: number; color?: string}> = ({size = 48, color = ORANGE}) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" style={{display: 'block', flexShrink: 0}}>
+    <path
+      d="M7 18C12 11 18 11 24 18C30 25 36 25 41 18"
+      stroke={color}
+      strokeWidth={6}
+      strokeLinecap="round"
+    />
+    <path
+      d="M7 31C12 24 18 24 24 31C30 38 36 38 41 31"
+      stroke={color}
+      strokeWidth={6}
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const ChatBubbleIcon: React.FC<{size?: number; color?: string}> = ({size = 26, color = MUT}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{display: 'block', flexShrink: 0}}>
+    <path
+      d="M21 11.5C21 16.19 16.97 20 12 20C10.52 20 9.12 19.66 7.89 19.06L3 20.5L4.35 16.45C3.5 15.05 3 13.34 3 11.5C3 6.81 7.03 3 12 3C16.97 3 21 6.81 21 11.5Z"
+      stroke={color}
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const ElephantIcon: React.FC<{width?: number; height?: number; style?: React.CSSProperties}> = ({
   width = 210,
   height = 175,
   style,
 }) => (
   <svg width={width} height={height} viewBox="0 0 240 200" style={style}>
-    {/* tail */}
-    <path d="M 36 108 Q 20 116 18 134" fill="none" stroke={PHP} strokeWidth={8} strokeLinecap="round" />
-    {/* legs */}
-    <rect x={54} y={134} width={28} height={46} rx={12} fill={PHP} />
-    <rect x={114} y={134} width={28} height={46} rx={12} fill={PHP} />
-    {/* body */}
-    <ellipse cx={98} cy={112} rx={62} ry={46} fill={PHP} />
-    {/* head */}
-    <circle cx={158} cy={84} r={38} fill={PHP} />
-    {/* darker ear segment */}
-    <path d="M 136 56 A 26 30 0 1 0 136 114 Z" fill={INK} opacity={0.85} />
-    {/* trunk: down then curling up at tip */}
+    <path d="M 36 108 Q 20 116 18 134" fill="none" stroke="#83838E" strokeWidth={8} strokeLinecap="round" />
+    <rect x={54} y={134} width={28} height={46} rx={12} fill="#83838E" />
+    <rect x={114} y={134} width={28} height={46} rx={12} fill="#83838E" />
+    <ellipse cx={98} cy={112} rx={62} ry={46} fill="#83838E" />
+    <circle cx={158} cy={84} r={38} fill="#83838E" />
+    <path d="M 136 56 A 26 30 0 1 0 136 114 Z" fill="#6E6E78" />
     <path
       d="M 186 90 C 214 96, 204 148, 224 134"
       fill="none"
-      stroke={PHP}
+      stroke="#83838E"
       strokeWidth={18}
       strokeLinecap="round"
     />
-    {/* eye */}
-    <circle cx={168} cy={74} r={5.5} fill={CREAM} />
+    <circle cx={168} cy={74} r={5.5} fill={CARD} />
   </svg>
 );
 
@@ -174,11 +223,10 @@ const CrabIcon: React.FC<{width?: number; height?: number; style?: React.CSSProp
   style,
 }) => (
   <svg width={width} height={height} viewBox="0 0 240 200" style={style}>
-    {/* 3 bent legs per side */}
     <path
       d="M 74 122 L 42 126 L 28 148 M 78 136 L 46 146 L 36 170 M 88 146 L 62 162 L 56 184"
       fill="none"
-      stroke={ORANGE}
+      stroke={CRAB}
       strokeWidth={10}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -186,209 +234,493 @@ const CrabIcon: React.FC<{width?: number; height?: number; style?: React.CSSProp
     <path
       d="M 166 122 L 198 126 L 212 148 M 162 136 L 194 146 L 204 170 M 152 146 L 178 162 L 184 184"
       fill="none"
-      stroke={ORANGE}
+      stroke={CRAB}
       strokeWidth={10}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
-    {/* claw arms */}
-    <path d="M 76 106 Q 56 90 56 70" fill="none" stroke={ORANGE} strokeWidth={11} strokeLinecap="round" />
-    <path d="M 164 106 Q 184 90 184 70" fill="none" stroke={ORANGE} strokeWidth={11} strokeLinecap="round" />
-    {/* left & right claws: circle with wedge notch */}
-    <path d="M 56 54 L 79 48 A 24 24 0 1 1 58 30 Z" fill={ORANGE} />
-    <path d="M 184 54 L 182 30 A 24 24 0 1 1 161 48 Z" fill={ORANGE} />
-    {/* eye stalks + dots */}
-    <line x1={100} y1={90} x2={92} y2={66} stroke={ORANGE} strokeWidth={9} strokeLinecap="round" />
-    <circle cx={92} cy={63} r={9} fill={ORANGE} />
+    <path d="M 76 106 Q 56 90 56 70" fill="none" stroke={CRAB} strokeWidth={11} strokeLinecap="round" />
+    <path d="M 164 106 Q 184 90 184 70" fill="none" stroke={CRAB} strokeWidth={11} strokeLinecap="round" />
+    <path d="M 56 54 L 79 48 A 24 24 0 1 1 58 30 Z" fill={CRAB} />
+    <path d="M 184 54 L 182 30 A 24 24 0 1 1 161 48 Z" fill={CRAB} />
+    <line x1={100} y1={90} x2={92} y2={66} stroke={CRAB} strokeWidth={9} strokeLinecap="round" />
+    <circle cx={92} cy={63} r={9} fill={CRAB} />
     <circle cx={92} cy={63} r={4.5} fill={INK} />
-    <line x1={140} y1={90} x2={148} y2={66} stroke={ORANGE} strokeWidth={9} strokeLinecap="round" />
-    <circle cx={148} cy={63} r={9} fill={ORANGE} />
+    <line x1={140} y1={90} x2={148} y2={66} stroke={CRAB} strokeWidth={9} strokeLinecap="round" />
+    <circle cx={148} cy={63} r={9} fill={CRAB} />
     <circle cx={148} cy={63} r={4.5} fill={INK} />
-    {/* wide oval body */}
-    <ellipse cx={120} cy={122} rx={58} ry={37} fill={ORANGE} />
+    <ellipse cx={120} cy={122} rx={58} ry={37} fill={CRAB} />
   </svg>
 );
 
-/* ---------------- CODE PANEL ---------------- */
-type CodeToken = {text: string; color?: string; bold?: boolean};
-type CodeLine = {tokens: CodeToken[]};
+const Tile: React.FC<{
+  bg: string;
+  size?: number;
+  radius?: number;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}> = ({bg, size = 190, radius = 30, style, children}) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: radius,
+      border: `2.5px solid ${INK}`,
+      background: bg,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+      flexShrink: 0,
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);
 
-const CodePanel: React.FC<{
-  title: string;
-  lines: CodeLine[];
+const GoTile: React.FC<{size?: number; textSize?: number; radius?: number}> = ({
+  size = 190,
+  textSize,
+  radius = 30,
+}) => (
+  <Tile bg={INK} size={size} radius={radius}>
+    <span
+      style={{
+        fontFamily: 'Pop',
+        fontWeight: 900,
+        fontSize: textSize ?? Math.round((size / 190) * 84),
+        color: CARD,
+        letterSpacing: -2,
+        lineHeight: 1,
+      }}
+    >
+      Go
+    </span>
+  </Tile>
+);
+
+/* ---------------- STICKER ---------------- */
+const Sticker: React.FC<{
+  text: string;
+  bg: string;
+  rotate?: number;
   frame: number;
-  delay?: number;
-  stagger?: number;
-  width?: number;
-  borderColor?: string;
-  children?: React.ReactNode;
-}> = ({title, lines, frame, delay = 0, stagger = 10, width = 840, borderColor = CODE, children}) => {
-  const panelP = spr(frame, delay, 11, 180);
+  delay: number;
+  style?: React.CSSProperties;
+}> = ({text, bg, rotate = -6, frame, delay, style}) => {
+  if (frame < delay) return null;
+  const f = frame - delay;
+  const p = spr(frame, delay, 8, 250, 0.6);
+  const sh = shake(f, 7);
   return (
     <div
       style={{
-        width,
+        background: bg,
+        color: '#FFFFFF',
+        fontFamily: 'Pop',
+        fontWeight: 900,
+        fontSize: 30,
+        letterSpacing: -0.5,
+        border: `2.5px solid ${INK}`,
+        borderRadius: 14,
+        padding: '10px 22px',
+        boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+        transform: `rotate(${rotate}deg) scale(${p}) translateX(${sh}px)`,
+        opacity: Math.min(1, p * 1.4),
+        whiteSpace: 'nowrap',
+        ...style,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/* ---------------- HEADLINE ---------------- */
+type HeadlinePart = {t: string; k: 'ink' | 'muted' | 'bar' | 'serifMuted'};
+
+const SelectionHandles: React.FC = () => {
+  const hs: React.CSSProperties[] = [
+    {top: -7, left: -7},
+    {top: -7, right: -7},
+    {bottom: -7, left: -7},
+    {bottom: -7, right: -7},
+  ];
+  return (
+    <>
+      {hs.map((pos, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute',
+            width: 11,
+            height: 11,
+            background: '#FFFFFF',
+            border: `2px solid ${INK}`,
+            boxSizing: 'border-box',
+            ...pos,
+          }}
+        />
+      ))}
+    </>
+  );
+};
+
+const HeadlineRow: React.FC<{
+  parts: HeadlinePart[];
+  size: number;
+  frame: number;
+  startOrder: number;
+  delay: number;
+}> = ({parts, size, frame, startOrder, delay}) => {
+  let cursor = startOrder;
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignItems: 'center',
+        columnGap: Math.round(size * 0.24),
+        rowGap: Math.round(size * 0.14),
+      }}
+    >
+      {parts.map((part, pi) => {
+        if (part.k === 'bar') {
+          const barIdx = cursor;
+          cursor += 1;
+          const p = spr(frame, delay + barIdx * 3, 12, 180);
+          return (
+            <span
+              key={pi}
+              style={{
+                position: 'relative',
+                display: 'inline-block',
+                fontFamily: 'Serif',
+                fontWeight: 900,
+                fontStyle: 'italic',
+                fontSize: size,
+                lineHeight: 1.08,
+                color: '#FFFFFF',
+                background: ORANGE,
+                padding: '4px 20px 8px',
+                borderRadius: 6,
+                transform: `scaleX(${p})`,
+                transformOrigin: 'left center',
+                opacity: p > 0.02 ? 1 : 0,
+              }}
+            >
+              <span style={{opacity: lin(p, 0.25, 0.85, 0, 1, Easing.linear)}}>{part.t}</span>
+              <SelectionHandles />
+            </span>
+          );
+        }
+
+        const words = part.t.split(' ');
+        const isSerif = part.k === 'serifMuted';
+        const isMuted = part.k === 'muted' || isSerif;
+        return (
+          <React.Fragment key={pi}>
+            {words.map((w, wi) => {
+              const wordIdx = cursor;
+              cursor += 1;
+              const p = spr(frame, delay + wordIdx * 3, 11, 190);
+              return (
+                <span
+                  key={`${pi}-${wi}`}
+                  style={{
+                    display: 'inline-block',
+                    overflow: 'hidden',
+                    paddingBottom: Math.round(size * 0.12),
+                    marginBottom: -Math.round(size * 0.12),
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      fontFamily: isSerif ? 'Serif' : 'Pop',
+                      fontWeight: isSerif ? 700 : 900,
+                      fontStyle: isSerif ? 'italic' : 'normal',
+                      fontSize: size,
+                      lineHeight: 1.08,
+                      letterSpacing: isSerif ? 0 : -1,
+                      color: isMuted ? MUT : INK,
+                      transform: `translateY(${(1 - p) * 115}%)`,
+                      opacity: Math.min(1, p * 2),
+                    }}
+                  >
+                    {w}
+                  </span>
+                </span>
+              );
+            })}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+const Headline: React.FC<{
+  parts?: HeadlinePart[];
+  lines?: HeadlinePart[][];
+  size?: number;
+  delay?: number;
+  frame: number;
+  style?: React.CSSProperties;
+}> = ({parts, lines, size = 64, delay = 0, frame, style}) => {
+  const rowList = lines ?? (parts ? [parts] : []);
+  let runningOrder = 0;
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: Math.round(size * 0.16),
+        ...style,
+      }}
+    >
+      {rowList.map((row, idx) => {
+        const startOrder = runningOrder;
+        row.forEach((p) => {
+          runningOrder += p.k === 'bar' ? 1 : p.t.split(' ').length;
+        });
+        return (
+          <HeadlineRow
+            key={idx}
+            parts={row}
+            size={size}
+            frame={frame}
+            startOrder={startOrder}
+            delay={delay}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+/* ---------------- CODE PANEL ---------------- */
+const Tok: React.FC<{children: React.ReactNode}> = ({children}) => (
+  <span
+    style={{
+      background: ORANGE,
+      color: '#FFFFFF',
+      padding: '2px 10px',
+      borderRadius: 6,
+      fontFamily: 'Mono',
+      fontWeight: 700,
+    }}
+  >
+    {children}
+  </span>
+);
+
+const CodePanel: React.FC<{
+  title: string;
+  frame: number;
+  delay?: number;
+  children: React.ReactNode;
+}> = ({title, frame, delay = 0, children}) => {
+  const p = spr(frame, delay, 11, 180);
+  const items = React.Children.toArray(children);
+  return (
+    <div
+      style={{
+        width: 880,
         background: CODE,
-        border: `2px solid ${borderColor}`,
-        borderRadius: 24,
+        borderRadius: 22,
+        border: `2.5px solid ${INK}`,
+        boxShadow: '0 9px 0 rgba(23,20,15,1)',
+        boxSizing: 'border-box',
         overflow: 'hidden',
-        boxShadow: '0 18px 44px rgba(22, 19, 14, 0.16)',
-        transform: `scale(${0.93 + 0.07 * panelP}) translateY(${(1 - panelP) * 28}px)`,
-        opacity: panelP,
+        transform: `scale(${0.94 + 0.06 * p}) translateY(${(1 - p) * 24}px)`,
+        opacity: p,
       }}
     >
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 12,
+          gap: 10,
           padding: '16px 24px',
-          background: '#16130F',
-          borderBottom: '1px solid rgba(246, 240, 226, 0.1)',
         }}
       >
-        <div style={{width: 14, height: 14, borderRadius: 99, background: RED}} />
-        <div style={{width: 14, height: 14, borderRadius: 99, background: AMBER}} />
-        <div style={{width: 14, height: 14, borderRadius: 99, background: GREEN}} />
-        <div style={{fontFamily: 'Mono', fontWeight: 400, fontSize: 24, color: MUT, marginLeft: 10}}>
+        <div style={{width: 12, height: 12, borderRadius: 99, background: '#FF5F57'}} />
+        <div style={{width: 12, height: 12, borderRadius: 99, background: '#FEBC2E'}} />
+        <div style={{width: 12, height: 12, borderRadius: 99, background: '#28C840'}} />
+        <span style={{fontFamily: 'Mono', fontWeight: 400, fontSize: 23, color: CODE_MUT, marginLeft: 10}}>
           {title}
-        </div>
+        </span>
       </div>
-
-      <div style={{padding: '26px 30px 30px'}}>
-        {lines.map((line, i) => {
-          const lp = spr(frame, delay + 6 + i * stagger, 12, 185);
+      <div style={{height: 1, background: 'rgba(255,255,255,0.08)'}} />
+      <div style={{padding: '26px 30px', display: 'flex', flexDirection: 'column', gap: 18}}>
+        {items.map((child, idx) => {
+          const lp = spr(frame, delay + 6 + idx * 8, 12, 185);
           return (
             <div
-              key={i}
+              key={idx}
               style={{
                 fontFamily: 'Mono',
-                fontSize: 29,
-                lineHeight: 1.45,
-                color: CREAM,
-                marginBottom: i < lines.length - 1 ? 10 : 0,
-                transform: `translateX(${(1 - lp) * 24}px)`,
+                fontWeight: 700,
+                fontSize: 30,
+                color: CODE_TEXT,
+                lineHeight: 1.4,
+                transform: `translateX(${(1 - lp) * 22}px)`,
                 opacity: lp,
               }}
             >
-              {line.tokens.map((tok, j) => (
-                <span
-                  key={j}
-                  style={{
-                    color: tok.color ?? CREAM,
-                    fontWeight: tok.bold ? 700 : 400,
-                  }}
-                >
-                  {tok.text}
-                </span>
-              ))}
+              {child}
             </div>
           );
         })}
-        {children}
       </div>
     </div>
   );
 };
 
-/* ---------------- BG, HEADER, CAPTIONS ---------------- */
-const Bg: React.FC<{frame: number}> = ({frame}) => {
-  const blobs = [
-    {bx: 180, by: 360, r: 320, dx: 46, dy: 34, sp: 0.012, op: 0.065},
-    {bx: 920, by: 880, r: 380, dx: -52, dy: 40, sp: 0.01, op: 0.055},
-    {bx: 260, by: 1520, r: 300, dx: 40, dy: -36, sp: 0.014, op: 0.075},
-  ];
-  const cols = Math.floor(W / 90) + 1;
-  const rows = Math.floor(H / 90) + 1;
+/* ---------------- TOP BAR ---------------- */
+const TopBar: React.FC<{frame: number}> = ({frame}) => {
+  const total = fr(cues.dur);
+  let visualIndex = 0;
+  for (let i = V_FRAMES.length - 1; i >= 0; i--) {
+    if (frame >= V_FRAMES[i]) {
+      visualIndex = i;
+      break;
+    }
+  }
+  const segStart = V_FRAMES[visualIndex];
+  const segEnd = visualIndex < V_FRAMES.length - 1 ? V_FRAMES[visualIndex + 1] : total;
+  const progress = Math.max(0, Math.min(1, (frame - segStart) / Math.max(1, segEnd - segStart)));
+  const blinkOn = Math.floor(frame / 15) % 2 === 0;
 
   return (
-    <AbsoluteFill style={{background: CREAM}}>
-      <svg width={W} height={H} style={{position: 'absolute'}}>
-        {/* large soft drifting orange circles */}
-        {blobs.map((b, i) => (
-          <circle
-            key={`blob-${i}`}
-            cx={b.bx + Math.sin(frame * b.sp + i * 2) * b.dx}
-            cy={b.by + Math.cos(frame * b.sp * 0.8 + i) * b.dy}
-            r={b.r}
-            fill={ORANGE}
-            opacity={b.op}
+    <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 3}}>
+      {/* Row 1 */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 54,
+          left: 60,
+          right: 60,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <div style={{display: 'flex', alignItems: 'center'}}>
+          <span
+            style={{
+              fontFamily: 'Pop',
+              fontWeight: 900,
+              fontSize: 38,
+              color: INK,
+              letterSpacing: -1,
+              lineHeight: 1,
+            }}
+          >
+            DIBEDAH
+          </span>
+          <span
+            style={{
+              fontFamily: 'Pop',
+              fontWeight: 900,
+              fontSize: 38,
+              color: ORANGE,
+              lineHeight: 1,
+            }}
+          >
+            _
+          </span>
+          <div
+            style={{
+              width: 18,
+              height: 32,
+              background: ORANGE,
+              marginLeft: 4,
+              opacity: blinkOn ? 1 : 0,
+            }}
           />
-        ))}
-        {/* subtle dotted grid */}
-        {Array.from({length: rows}).map((_, r) =>
-          Array.from({length: cols}).map((__, c) => (
-            <circle key={`g-${r}-${c}`} cx={c * 90} cy={r * 90} r={2} fill={LINE} />
-          )),
-        )}
-        {/* deterministic floating dots */}
-        {Array.from({length: 24}).map((_, i) => {
-          const x = random(`dx${i}`) * W;
-          const sp = 0.25 + random(`ds${i}`) * 0.75;
-          const rad = 2.5 + random(`dr${i}`) * 4.5;
-          const y = H - ((frame * sp * 1.4 + random(`dy${i}`) * H) % H);
-          const isOrange = random(`dc${i}`) > 0.4;
-          return (
-            <circle
-              key={`dot-${i}`}
-              cx={x + Math.sin(frame * 0.035 + i) * 14}
-              cy={y}
-              r={rad}
-              fill={isOrange ? ORANGE : INK}
-              opacity={isOrange ? 0.14 : 0.08}
-            />
-          );
-        })}
-      </svg>
-    </AbsoluteFill>
+        </div>
+
+        <div
+          style={{
+            background: INK,
+            color: CARD,
+            fontFamily: 'Mono',
+            fontWeight: 700,
+            fontSize: 24,
+            borderRadius: 999,
+            padding: '10px 22px',
+          }}
+        >
+          EP.03 · LARAVEL RUST &amp; GO
+        </div>
+      </div>
+
+      {/* Row 2 */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 126,
+          left: 60,
+          right: 60,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <div
+          style={{
+            background: CARD,
+            border: `2.5px solid ${INK}`,
+            borderRadius: 999,
+            padding: '8px 20px',
+            fontFamily: 'Mono',
+            fontWeight: 700,
+            fontSize: 27,
+            color: INK,
+            lineHeight: 1,
+          }}
+        >
+          {`${visualIndex + 1}/14`}
+        </div>
+
+        <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
+          {V_FRAMES.map((_, i) => {
+            const fill = i < visualIndex ? 1 : i === visualIndex ? progress : 0;
+            return (
+              <div
+                key={i}
+                style={{
+                  width: 46,
+                  height: 17,
+                  borderRadius: 9,
+                  border: `2px solid ${INK}`,
+                  background: CARD,
+                  overflow: 'hidden',
+                  position: 'relative',
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${fill * 100}%`,
+                    background: ORANGE,
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 };
 
-const Header: React.FC<{frame: number}> = ({frame}) => (
-  <div
-    style={{
-      position: 'absolute',
-      top: 64,
-      left: 60,
-      right: 60,
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      zIndex: 3,
-    }}
-  >
-    <div style={{display: 'flex', alignItems: 'baseline', fontFamily: 'Pop', fontWeight: 900, fontSize: 44, color: INK}}>
-      <span>DIBEDAH</span>
-      <span style={{color: ORANGE}}>_</span>
-      <span
-        style={{
-          fontFamily: 'Mono',
-          fontWeight: 700,
-          fontSize: 38,
-          color: ORANGE,
-          marginLeft: 2,
-          opacity: Math.floor(frame / 16) % 2 === 0 ? 1 : 0.15,
-        }}
-      >
-        ▊
-      </span>
-    </div>
-    <div
-      style={{
-        fontFamily: 'Mono',
-        fontWeight: 700,
-        fontSize: 25,
-        color: CREAM,
-        background: INK,
-        borderRadius: 999,
-        padding: '10px 22px',
-      }}
-    >
-      EP.03 · LARAVEL RUST &amp; GO
-    </div>
-  </div>
-);
-
+/* ---------------- CAPTIONS ---------------- */
 const Captions: React.FC<{frame: number}> = ({frame}) => {
   const t = frame / FPS;
   const idx = cues.captions.findIndex((c) => t >= c.start && t < c.end);
@@ -410,10 +742,11 @@ const Captions: React.FC<{frame: number}> = ({frame}) => {
     >
       <div
         style={{
-          background: 'rgba(22, 19, 14, 0.96)',
+          background: INK,
           borderRadius: 22,
           padding: '20px 34px',
-          boxShadow: '0 14px 32px rgba(22, 19, 14, 0.18)',
+          border: '2.5px solid rgba(23,20,15,1)',
+          boxShadow: '6px 6px 0 rgba(23,20,15,0.9)',
           transform: `scale(${0.92 + 0.08 * p})`,
           opacity: p,
         }}
@@ -423,7 +756,7 @@ const Captions: React.FC<{frame: number}> = ({frame}) => {
             fontFamily: 'Pop',
             fontWeight: 600,
             fontSize: 46,
-            color: CREAM,
+            color: '#FCF8ED',
             textAlign: 'center',
             lineHeight: 1.25,
           }}
@@ -435,7 +768,7 @@ const Captions: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
-/* ---------------- SCENE 1 — HOOK ---------------- */
+/* ---------------- SCENE 1 (SEG1 / V1 HOOK) ---------------- */
 const Scene1: React.FC = () => {
   const frame = useCurrentFrame();
   const dur = fr(cues.bounds[0]);
@@ -444,193 +777,206 @@ const Scene1: React.FC = () => {
   const stampF = fr(cues.ev.stamp_otwell);
   const x18F = fr(cues.ev.x18_slam);
 
-  const rustP = spr(frame, rustF, 9, 210);
-  const goP = spr(frame, goF, 9, 210);
-  const mascotP = spr(frame, Math.max(4, rustF - 6), 10, 185);
-  const stampP = spr(frame, stampF, 8, 175);
-  const x18P = spr(frame, x18F, 8, 210);
-
-  const rustSq = frame >= rustF ? squash(frame - rustF) : {sx: 1, sy: 1};
-  const goSq = frame >= goF ? squash(frame - goF) : {sx: 1, sy: 1};
-  const ringP = lin(frame, stampF, stampF + 24, 0, 1, Easing.out(Easing.cubic));
-  const bob = Math.sin(frame * 0.12) * 5;
-
-  const scShake =
-    shake(frame - rustF, 10) +
-    shake(frame - goF, 10) +
-    shake(frame - stampF, 12) +
-    shake(frame - x18F, 15);
+  const mainCardP = spr(frame, 4, 11, 175);
+  const goCardP = spr(frame, goF, 11, 180);
+  const stampP = spr(frame, stampF, 10, 200);
+  const x18P = spr(frame, x18F, 8, 260, 0.65);
+  const x18Sh = shake(frame - x18F, 14);
 
   return (
     <Cam frame={frame} dur={dur}>
-      <AbsoluteFill style={{transform: `translate(${scShake}px, ${scShake * 0.4}px)`}}>
-        <div style={{position: 'absolute', top: 240, left: 60, right: 60}}>
-          <KineticWords text="LARAVEL SEKARANG RILIS DI" frame={frame} delay={4} size={56} color={INK} />
+      <AbsoluteFill>
+        <div style={{position: 'absolute', top: 215, left: 60, right: 60}}>
+          <Headline
+            frame={frame}
+            size={62}
+            lines={[
+              [
+                {t: 'Laravel', k: 'ink'},
+                {t: 'baru rilis di', k: 'ink'},
+              ],
+              [
+                {t: 'Rust', k: 'bar'},
+                {t: 'dan', k: 'ink'},
+                {t: 'Go', k: 'bar'},
+              ],
+            ]}
+          />
         </div>
 
-        {/* Mascots facing each other */}
+        {/* Main Rust card */}
         <div
           style={{
             position: 'absolute',
-            top: 432,
-            left: 140,
-            right: 140,
+            top: 448,
+            left: 100,
+            width: 880,
+            ...CARD_STYLE,
+            padding: 34,
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <div
-            style={{
-              transform: `scale(${mascotP}) translateY(${bob}px)`,
-              opacity: mascotP,
-            }}
-          >
-            <ElephantIcon width={196} height={164} />
-          </div>
-          <div
-            style={{
-              fontFamily: 'Mono',
-              fontWeight: 700,
-              fontSize: 28,
-              color: MUT,
-              background: CARD,
-              border: `2px solid ${LINE}`,
-              borderRadius: 999,
-              padding: '8px 20px',
-              transform: `scale(${mascotP})`,
-              opacity: mascotP,
-            }}
-          >
-            VS
-          </div>
-          <div
-            style={{
-              transform: `scale(${rustP}) translateY(${-bob}px)`,
-              opacity: rustP,
-            }}
-          >
-            <CrabIcon width={196} height={164} />
-          </div>
-        </div>
-
-        {/* Two big slam cards */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 625,
-            left: 0,
-            right: 0,
-            display: 'flex',
-            justifyContent: 'center',
             alignItems: 'center',
             gap: 32,
+            transform: `scale(${0.92 + 0.08 * mainCardP}) translateY(${(1 - mainCardP) * 28}px)`,
+            opacity: mainCardP,
           }}
         >
-          {frame >= rustF - 2 && (
+          <Tile bg={PEACH} size={172} radius={28}>
+            <CrabIcon width={120} height={100} />
+          </Tile>
+          <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14}}>
+            <div
+              style={{
+                fontFamily: 'Pop',
+                fontWeight: 900,
+                fontSize: 84,
+                color: INK,
+                letterSpacing: -1,
+                lineHeight: 0.95,
+              }}
+            >
+              Laravel
+            </div>
             <div
               style={{
                 background: ORANGE,
-                color: CREAM,
-                fontFamily: 'Pop',
-                fontWeight: 900,
-                fontSize: 120,
-                lineHeight: 1,
-                padding: '22px 44px',
-                borderRadius: 28,
-                boxShadow: '0 16px 36px rgba(232, 93, 31, 0.28)',
-                transform: `scale(${(2.1 - 1.1 * rustP) * rustSq.sx}, ${(2.1 - 1.1 * rustP) * rustSq.sy}) rotate(-2deg)`,
-                opacity: Math.min(1, rustP * 2.5),
+                color: '#FFFFFF',
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 27,
+                padding: '8px 22px',
+                borderRadius: 999,
+                border: `2px solid ${INK}`,
+                boxShadow: PILL_SHADOW,
               }}
             >
-              RUST
+              versi Rust
             </div>
-          )}
-          {frame >= goF - 2 && (
-            <div
-              style={{
-                background: INK,
-                color: CREAM,
-                fontFamily: 'Pop',
-                fontWeight: 900,
-                fontSize: 120,
-                lineHeight: 1,
-                padding: '22px 48px',
-                borderRadius: 28,
-                boxShadow: '0 16px 36px rgba(22, 19, 14, 0.22)',
-                transform: `scale(${(2.1 - 1.1 * goP) * goSq.sx}, ${(2.1 - 1.1 * goP) * goSq.sy}) rotate(2deg)`,
-                opacity: Math.min(1, goP * 2.5),
-              }}
-            >
-              GO
-            </div>
-          )}
+          </div>
+          <Sticker
+            text="BARU!"
+            bg={ORANGE}
+            rotate={6}
+            frame={frame}
+            delay={rustF}
+            style={{position: 'absolute', top: -24, right: -18}}
+          />
         </div>
 
-        {/* Official stamp */}
-        {frame >= stampF - 2 && (
-          <div style={{position: 'absolute', top: 888, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+        {/* Second Go card */}
+        {frame >= goF - 2 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 722,
+              left: 100,
+              width: 880,
+              ...CARD_STYLE,
+              padding: 26,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 28,
+              transform: `scale(${0.9 + 0.1 * goCardP}) translateY(${(1 - goCardP) * 26}px)`,
+              opacity: goCardP,
+            }}
+          >
+            <GoTile size={110} textSize={48} radius={22} />
             <div
               style={{
-                border: `6px solid ${ORANGE}`,
-                borderRadius: 20,
-                padding: '16px 34px',
-                background: 'rgba(246, 240, 226, 0.92)',
-                transform: `scale(${2.2 - 1.2 * stampP}) rotate(-8deg)`,
-                opacity: Math.min(1, stampP * 2.2),
+                fontFamily: 'Pop',
+                fontWeight: 900,
+                fontSize: 60,
+                color: INK,
+                letterSpacing: -1,
+                lineHeight: 1,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Pop',
-                  fontWeight: 900,
-                  fontSize: 42,
-                  color: ORANGE,
-                  letterSpacing: 1,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                RESMI ✓ DARI TAYLOR OTWELL
-              </div>
+              Laravel
+            </div>
+            <div
+              style={{
+                marginLeft: 'auto',
+                background: INK,
+                color: '#FFFFFF',
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 26,
+                padding: '10px 24px',
+                borderRadius: 999,
+                border: `2px solid ${INK}`,
+                boxShadow: PILL_SHADOW,
+              }}
+            >
+              versi Go
             </div>
           </div>
         )}
-        {frame >= stampF && (
-          <svg style={{position: 'absolute', left: 540, top: 938, overflow: 'visible'}} width={10} height={10}>
-            <circle r={40 + ringP * 240} fill="none" stroke={ORANGE} strokeWidth={5} opacity={0.45 * (1 - ringP)} />
-          </svg>
-        )}
 
-        {/* 18x slam */}
-        {frame >= x18F - 6 && (
-          <div style={{position: 'absolute', top: 1068, left: 60, right: 60, textAlign: 'center'}}>
+        {/* Official stamp pill */}
+        {frame >= stampF - 2 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 918,
+              left: 60,
+              right: 60,
+              display: 'flex',
+              justifyContent: 'center',
+              transform: `scale(${0.86 + 0.14 * stampP})`,
+              opacity: stampP,
+            }}
+          >
             <div
               style={{
-                fontFamily: 'Mono',
-                fontWeight: 700,
-                fontSize: 32,
-                color: MUT,
-                opacity: lin(frame, x18F - 6, x18F + 2),
+                background: CARD,
+                border: `2px solid ${INK}`,
+                borderRadius: 999,
+                padding: '12px 26px',
+                boxShadow: PILL_SHADOW,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
               }}
             >
-              PHP-nya kalah
+              <CheckIcon size={24} color={INK} strokeWidth={3.2} />
+              <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 25, color: INK}}>
+                RESMI DARI TAYLOR OTWELL — PEMBUAT LARAVEL
+              </span>
             </div>
-            {frame >= x18F - 1 && (
-              <div
-                style={{
-                  fontFamily: 'Pop',
-                  fontWeight: 900,
-                  fontSize: 118,
-                  lineHeight: 1.02,
-                  color: RED,
-                  marginTop: 6,
-                  transform: `scale(${2.0 - 1.0 * x18P})`,
-                  opacity: Math.min(1, x18P * 2.5),
-                }}
-              >
-                18x LIPAT
-              </div>
-            )}
+          </div>
+        )}
+
+        {/* 18x slam row */}
+        {frame >= x18F - 2 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 1020,
+              left: 40,
+              right: 40,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 20,
+              transform: `scale(${0.7 + 0.3 * x18P}) translateX(${x18Sh}px)`,
+              opacity: Math.min(1, x18P * 1.4),
+            }}
+          >
+            <ElephantIcon width={90} height={75} />
+            <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 30, color: MUT}}>
+              PHP-nya kalah
+            </span>
+            <span
+              style={{
+                fontFamily: 'Pop',
+                fontWeight: 900,
+                fontSize: 105,
+                color: ORANGE,
+                letterSpacing: -2,
+                lineHeight: 1,
+              }}
+            >
+              18× LIPAT
+            </span>
           </div>
         )}
       </AbsoluteFill>
@@ -638,420 +984,685 @@ const Scene1: React.FC = () => {
   );
 };
 
-/* ---------------- SCENE 2 — RUST INTRO ---------------- */
+/* ---------------- SCENE 2 (V2 RELEASE, V3 TERMINAL, V4 BINARY) ---------------- */
 const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
-  const s2 = cues.bounds[0];
-  const dur = fr(cues.bounds[1] - s2);
-  const termF = fr(cues.ev.term_in - s2);
-  const compF = fr(cues.ev.compile0 - s2);
-  const binF = fr(cues.ev.binary_slam - s2);
-  const noIntF = fr(cues.ev.no_interp - s2);
+  const segStart = cues.bounds[0];
+  const dur = fr(cues.bounds[1] - segStart);
+  const compileF = fr(cues.ev.compile0 - segStart);
+  const binaryF = fr(cues.ev.binary_slam - segStart);
+  const noInterpF = fr(cues.ev.no_interp - segStart);
 
-  const compPct = lin(frame, compF, binF, 0, 100, Easing.out(Easing.quad));
-  const binP = spr(frame, binF, 8, 200);
-  const binSq = frame >= binF ? squash(frame - binF) : {sx: 1, sy: 1};
-  const scShake = shake(frame - binF, 12);
+  // V2 Release
+  const v2Op = frame < compileF ? 1 : 0;
+  const relCardP = spr(frame, 4, 11, 180);
+  const chipsP = spr(frame, 20, 11, 185);
 
-  const badges = ['AXUM', 'TOKIO', 'FULL ASYNC'];
-  const strikes = ['interpreter', 'boot cycle'];
+  // V3 Terminal
+  const inV3 = frame >= compileF && frame < binaryF;
+  const f3 = frame - compileF;
+  const tilesP = spr(f3, 2, 11, 180);
+  const compilePct = Math.round(lin(frame, compileF, binaryF - 4, 0, 100, Easing.out(Easing.cubic)));
+
+  // V4 Binary
+  const inV4 = frame >= binaryF;
+  const f4 = frame - binaryF;
+  const binCardP = spr(f4, 0, 9, 230);
+  const binSh = shake(f4, 10);
+  const row1P = spr(frame, noInterpF - 8, 11, 185);
+  const row2P = spr(frame, noInterpF + 7, 11, 185);
+  const strike1 = lin(frame, noInterpF, noInterpF + 10, 0, 1, Easing.out(Easing.cubic));
+  const strike2 = lin(frame, noInterpF + 15, noInterpF + 25, 0, 1, Easing.out(Easing.cubic));
 
   return (
     <Cam frame={frame} dur={dur}>
-      <AbsoluteFill style={{transform: `translateX(${scShake}px)`}}>
-        <div style={{position: 'absolute', top: 265, left: 120}}>
-          <CodePanel
-            title="terminal — laravel"
-            frame={frame}
-            delay={termF}
-            stagger={14}
-            width={840}
-            borderColor={frame >= binF ? ORANGE : CODE}
-            lines={[
-              {
-                tokens: [
-                  {text: '$ ', color: ORANGE, bold: true},
-                  {text: 'laravel new app '},
-                  {text: '--rust', color: ORANGE, bold: true},
-                ],
-              },
-              {
-                tokens: [{text: 'compiling axum · tokio · async runtime', color: MUT}],
-              },
-            ]}
-          >
-            {frame >= compF - 8 && (
-              <div style={{marginTop: 22, opacity: lin(frame, compF - 8, compF + 4)}}>
+      <AbsoluteFill>
+        {/* V2 RELEASE */}
+        {v2Op > 0 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+              <Headline
+                frame={frame}
+                size={64}
+                parts={[
+                  {t: 'Masih beta', k: 'bar'},
+                  {t: ', open source', k: 'muted'},
+                ]}
+              />
+            </div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 425,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: 32,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 32,
+                transform: `scale(${0.92 + 0.08 * relCardP}) translateY(${(1 - relCardP) * 24}px)`,
+                opacity: relCardP,
+              }}
+            >
+              {/* Calendar tile */}
+              <div
+                style={{
+                  width: 190,
+                  borderRadius: 20,
+                  border: `2.5px solid ${INK}`,
+                  boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                  background: CARD,
+                }}
+              >
                 <div
                   style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
+                    background: ORANGE,
+                    color: '#FFFFFF',
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 30,
+                    textAlign: 'center',
+                    padding: '8px 0',
+                    borderBottom: `2.5px solid ${INK}`,
+                  }}
+                >
+                  DES
+                </div>
+                <div style={{padding: '12px 0 14px', textAlign: 'center'}}>
+                  <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 92, color: INK, lineHeight: 0.95}}>
+                    1
+                  </div>
+                  <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 28, color: MUT, marginTop: 4}}>
+                    2026
+                  </div>
+                </div>
+              </div>
+
+              {/* Release info */}
+              <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+                <div
+                  style={{
                     fontFamily: 'Mono',
                     fontWeight: 700,
                     fontSize: 24,
-                    color: AMBER,
+                    color: MUT,
+                    letterSpacing: 2,
                   }}
                 >
-                  <span>build release target</span>
-                  <span>{Math.round(compPct)}%</span>
+                  DIRILIS OLEH
                 </div>
                 <div
                   style={{
-                    marginTop: 12,
-                    height: 22,
-                    borderRadius: 11,
-                    background: CARD2,
-                    border: `2px solid ${LINE}`,
-                    overflow: 'hidden',
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 58,
+                    color: INK,
+                    letterSpacing: -1,
+                    lineHeight: 1.05,
                   }}
                 >
-                  <div style={{height: '100%', width: `${compPct}%`, background: ORANGE, borderRadius: 8}} />
+                  Taylor Otwell
+                </div>
+                <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: INK, lineHeight: 1.35}}>
+                  pembuat Laravel · framework ditulis ulang dari nol
                 </div>
               </div>
-            )}
-          </CodePanel>
-        </div>
+            </div>
 
-        {frame >= binF - 2 && (
-          <div style={{position: 'absolute', top: 650, left: 120, width: 840, textAlign: 'center'}}>
             <div
               style={{
-                display: 'inline-block',
-                background: ORANGE,
-                color: CREAM,
-                fontFamily: 'Pop',
-                fontWeight: 900,
-                fontSize: 62,
-                lineHeight: 1.05,
-                padding: '20px 44px',
-                borderRadius: 22,
-                boxShadow: '0 14px 32px rgba(232, 93, 31, 0.25)',
-                transform: `scale(${(1.85 - 0.85 * binP) * binSq.sx}, ${(1.85 - 0.85 * binP) * binSq.sy})`,
-                opacity: Math.min(1, binP * 2.5),
+                position: 'absolute',
+                top: 760,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 20,
+                transform: `scale(${0.9 + 0.1 * chipsP})`,
+                opacity: chipsP,
               }}
             >
-              1 FILE BINARY
-            </div>
-            <div
-              style={{
-                fontFamily: 'Mono',
-                fontWeight: 700,
-                fontSize: 26,
-                color: INK,
-                marginTop: 14,
-                opacity: lin(frame, binF + 8, binF + 22),
-              }}
-            >
-              hasil compile: satu file executable
-            </div>
-          </div>
-        )}
-
-        <div style={{position: 'absolute', top: 882, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 22}}>
-          {badges.map((b, i) => {
-            const bp = spr(frame, termF + 56 + i * 12, 9, 200);
-            return (
               <div
-                key={b}
                 style={{
-                  fontFamily: 'Mono',
-                  fontWeight: 700,
-                  fontSize: 26,
-                  color: INK,
-                  background: CARD,
-                  border: `2px solid ${ORANGE}`,
+                  background: ORANGE,
+                  color: '#FFFFFF',
+                  fontFamily: 'Pop',
+                  fontWeight: 900,
+                  fontSize: 28,
+                  padding: '10px 28px',
                   borderRadius: 999,
-                  padding: '12px 28px',
-                  boxShadow: CARD_SHADOW,
-                  transform: `scale(${bp})`,
-                  opacity: bp,
+                  border: `2px solid ${INK}`,
+                  boxShadow: PILL_SHADOW,
                 }}
               >
-                {b}
+                BETA
               </div>
-            );
-          })}
-        </div>
-
-        <div style={{position: 'absolute', top: 998, left: 130, width: 820, display: 'flex', flexDirection: 'column', gap: 20}}>
-          {strikes.map((label, i) => {
-            const rp = spr(frame, noIntF + i * 10, 11, 185);
-            const lineW = lin(frame, noIntF + 12 + i * 12, noIntF + 28 + i * 12, 0, 100, Easing.out(Easing.cubic));
-            return (
               <div
-                key={label}
                 style={{
-                  height: 82,
-                  background: CARD,
-                  border: `2px solid ${lineW > 5 ? RED : LINE}`,
-                  borderRadius: 18,
-                  padding: '0 28px',
+                  background: GREEN_BG,
+                  color: GREEN_TX,
+                  fontFamily: 'Mono',
+                  fontWeight: 700,
+                  fontSize: 25,
+                  padding: '12px 28px',
+                  borderRadius: 999,
+                  border: `2px solid ${GREEN_TX}`,
+                  boxShadow: PILL_SHADOW,
                   display: 'flex',
-                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  boxShadow: CARD_SHADOW,
-                  transform: `translateY(${(1 - rp) * 28}px)`,
-                  opacity: rp,
+                }}
+              >
+                OPEN SOURCE · MIT
+              </div>
+            </div>
+          </AbsoluteFill>
+        )}
+
+        {/* V3 TERMINAL */}
+        {inV3 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+              <Headline
+                frame={f3}
+                size={64}
+                parts={[
+                  {t: 'Rasanya', k: 'ink'},
+                  {t: 'tetap Laravel', k: 'bar'},
+                ]}
+              />
+            </div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 410,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 28,
+                transform: `scale(${0.9 + 0.1 * tilesP})`,
+                opacity: tilesP,
+              }}
+            >
+              <Tile bg={LILAC} size={170} radius={28}>
+                <ElephantIcon width={110} height={92} />
+              </Tile>
+              <ApproxIcon size={54} color={ORANGE} />
+              <Tile bg={PEACH} size={170} radius={28}>
+                <CrabIcon width={110} height={92} />
+              </Tile>
+            </div>
+
+            <div style={{position: 'absolute', top: 640, left: 100}}>
+              <CodePanel title="terminal — laravel new" frame={f3} delay={6}>
+                <div>
+                  <span>$ laravel new app </span>
+                  <Tok>--rust</Tok>
+                </div>
+                <div style={{color: CODE_MUT, fontWeight: 400, fontSize: 26}}>
+                  compiling axum · tokio · async runtime
+                </div>
+                <div style={{display: 'flex', alignItems: 'center', gap: 18, marginTop: 6}}>
+                  <div
+                    style={{
+                      flex: 1,
+                      height: 16,
+                      borderRadius: 8,
+                      background: 'rgba(255,255,255,0.12)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        height: '100%',
+                        width: `${compilePct}%`,
+                        background: ORANGE,
+                        borderRadius: 8,
+                      }}
+                    />
+                  </div>
+                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: CODE_TEXT, minWidth: 74, textAlign: 'right'}}>
+                    {`${compilePct}%`}
+                  </span>
+                </div>
+              </CodePanel>
+            </div>
+          </AbsoluteFill>
+        )}
+
+        {/* V4 BINARY */}
+        {inV4 && (
+          <AbsoluteFill>
+            <div
+              style={{
+                position: 'absolute',
+                top: 410,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: '38px 36px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 24,
+                transform: `scale(${0.86 + 0.14 * binCardP}) translateX(${binSh}px)`,
+                opacity: Math.min(1, binCardP * 1.4),
+              }}
+            >
+              <div style={{flex: 1, textAlign: 'center'}}>
+                <div
+                  style={{
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 76,
+                    color: INK,
+                    letterSpacing: -1,
+                    lineHeight: 1.02,
+                  }}
+                >
+                  1 FILE BINARY
+                </div>
+                <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT, marginTop: 14}}>
+                  hasil compile: satu file executable
+                </div>
+              </div>
+              <CrabIcon width={108} height={90} />
+            </div>
+
+            {[
+              {label: 'interpreter', top: 750, p: row1P, strike: strike1},
+              {label: 'boot cycle', top: 875, p: row2P, strike: strike2},
+            ].map((row, idx) => (
+              <div
+                key={idx}
+                style={{
+                  position: 'absolute',
+                  top: row.top,
+                  left: 130,
+                  width: 820,
+                  background: CARD,
+                  border: `2.5px solid ${INK}`,
+                  borderRadius: 999,
+                  boxShadow: PILL_SHADOW,
+                  padding: '20px 32px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  transform: `translateY(${(1 - row.p) * 20}px)`,
+                  opacity: row.p,
                 }}
               >
                 <div style={{position: 'relative', display: 'inline-block'}}>
-                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 32, color: lineW > 60 ? MUT : INK}}>
-                    {label}
+                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 30, color: INK}}>
+                    {row.label}
                   </span>
                   <div
                     style={{
                       position: 'absolute',
                       left: -6,
-                      top: '52%',
+                      right: -6,
+                      top: '50%',
                       height: 6,
-                      width: `${lineW * 1.06}%`,
                       background: RED,
                       borderRadius: 3,
-                      transform: 'translateY(-50%)',
+                      transform: `translateY(-50%) scaleX(${row.strike})`,
+                      transformOrigin: 'left center',
                     }}
                   />
                 </div>
+
                 <div
                   style={{
+                    background: RED,
+                    color: '#FFFFFF',
                     fontFamily: 'Mono',
                     fontWeight: 700,
                     fontSize: 24,
-                    color: CREAM,
-                    background: RED,
-                    borderRadius: 10,
-                    padding: '8px 18px',
-                    opacity: lin(frame, noIntF + 16 + i * 12, noIntF + 26 + i * 12),
+                    padding: '8px 20px',
+                    borderRadius: 999,
+                    border: `2px solid ${INK}`,
                   }}
                 >
                   NGGAK ADA
                 </div>
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </AbsoluteFill>
+        )}
       </AbsoluteFill>
     </Cam>
   );
 };
 
-/* ---------------- SCENE 3 — RUST FITUR ---------------- */
-const FEATURES = ['routing', 'ORM', 'queue', 'mail', 'auth', 'session', 'Inertia'];
-
+/* ---------------- SCENE 3 (V5 FITUR, V6 AI) ---------------- */
 const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
-  const s3 = cues.bounds[1];
-  const dur = fr(cues.bounds[2] - s3);
-  const chips0 = fr(cues.ev.chips0 - s3);
-  const aiF = fr(cues.ev.ai_stat - s3);
-  const skillF = fr(cues.ev.skill_badge - s3);
+  const segStart = cues.bounds[1];
+  const dur = fr(cues.bounds[2] - segStart);
+  const chips0F = fr(cues.ev.chips0 - segStart);
+  const aiF = fr(cues.ev.ai_stat - segStart);
+  const skillF = fr(cues.ev.skill_badge - segStart);
 
-  const aiEndF = aiF + fr(1.6);
-  const aiPct = Math.round(lin(frame, aiF, aiEndF, 0, 76, Easing.out(Easing.cubic)));
-  const aiPop = spr(frame, aiF, 10, 190);
-  const aiDonePulse =
-    frame >= aiEndF
-      ? 1 + 0.07 * Math.max(0, 1 - (frame - aiEndF) / 14) * Math.sin((frame - aiEndF) * 0.6)
-      : 1;
-  const skillP = spr(frame, skillF, 10, 185);
+  const inV5 = frame < aiF;
+  const f6 = frame - aiF;
 
-  const chipStyle = (i: number): React.CSSProperties => {
-    const p = spr(frame, chips0 + Math.round(i * 0.42 * FPS), 9, 200);
-    return {
-      width: 198,
-      height: 118,
-      borderRadius: 18,
-      background: CARD,
-      border: `2px solid ${LINE}`,
-      boxShadow: CARD_SHADOW,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 12,
-      padding: '0 16px',
-      boxSizing: 'border-box',
-      transform: `scale(${0.45 + 0.55 * p})`,
-      opacity: p,
-    };
-  };
+  const features = ['routing', 'ORM', 'queue', 'mail', 'auth', 'session', 'Inertia'];
+  const row1 = features.slice(0, 4);
+  const row2 = features.slice(4);
+
+  const aiPct = Math.round(lin(frame, aiF, aiF + fr(1.6), 0, 76, Easing.out(Easing.cubic)));
+  const skillP = spr(frame, skillF, 11, 190);
+  const aiLabelP = spr(f6, 12, 12, 180);
 
   return (
     <Cam frame={frame} dur={dur}>
-      <div style={{position: 'absolute', top: 245, left: 60, right: 60}}>
-        <KineticWords text="HAMPIR SETARA LARAVEL PHP" frame={frame} delay={4} size={56} color={INK} />
-      </div>
-
-      <div
-        style={{
-          position: 'absolute',
-          top: 416,
-          left: 0,
-          right: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <div style={{display: 'flex', justifyContent: 'center', gap: 16}}>
-          {FEATURES.slice(0, 4).map((f, i) => (
-            <div key={f} style={chipStyle(i)}>
-              <div style={{width: 14, height: 14, borderRadius: 7, background: ORANGE, flexShrink: 0}} />
-              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: INK}}>{f}</div>
+      <AbsoluteFill>
+        {/* V5 FITUR */}
+        {inV5 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+              <Headline
+                frame={frame}
+                size={62}
+                lines={[
+                  [
+                    {t: 'Fiturnya', k: 'ink'},
+                    {t: 'hampir', k: 'muted'},
+                  ],
+                  [{t: 'setara PHP', k: 'bar'}],
+                ]}
+              />
             </div>
-          ))}
-        </div>
-        <div style={{display: 'flex', justifyContent: 'center', gap: 16}}>
-          {FEATURES.slice(4).map((f, idx) => (
-            <div key={f} style={chipStyle(idx + 4)}>
-              <div style={{width: 14, height: 14, borderRadius: 7, background: ORANGE, flexShrink: 0}} />
-              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: INK}}>{f}</div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 470,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 20,
+              }}
+            >
+              {[row1, row2].map((row, rIdx) => (
+                <div key={rIdx} style={{display: 'flex', justifyContent: 'center', gap: 20}}>
+                  {row.map((label, cIdx) => {
+                    const idx = rIdx === 0 ? cIdx : 4 + cIdx;
+                    const p = spr(frame, chips0F + idx * 14, 10, 210);
+                    const isInertia = label === 'Inertia';
+                    return (
+                      <div
+                        key={label}
+                        style={{
+                          width: 200,
+                          height: 116,
+                          background: isInertia ? ORANGE : CARD,
+                          border: `2.5px solid ${INK}`,
+                          borderRadius: 18,
+                          boxShadow: PILL_SHADOW,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 10,
+                          transform: `scale(${0.75 + 0.25 * p})`,
+                          opacity: p,
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: 99,
+                            background: isInertia ? '#FFFFFF' : ORANGE,
+                            flexShrink: 0,
+                          }}
+                        />
+                        <span
+                          style={{
+                            fontFamily: 'Mono',
+                            fontWeight: 700,
+                            fontSize: 26,
+                            color: isInertia ? '#FFFFFF' : INK,
+                          }}
+                        >
+                          {label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
 
-      {frame >= aiF - 4 && (
-        <div style={{position: 'absolute', top: 710, left: 60, right: 60, textAlign: 'center', opacity: aiPop}}>
-          <div
-            style={{
-              fontFamily: 'Pop',
-              fontWeight: 900,
-              fontSize: 150,
-              lineHeight: 1,
-              color: ORANGE,
-              transform: `scale(${(0.85 + 0.15 * aiPop) * aiDonePulse})`,
-            }}
-          >
-            {aiPct}%
-          </div>
-          <div
-            style={{
-              fontFamily: 'Mono',
-              fontWeight: 700,
-              fontSize: 27,
-              color: INK,
-              marginTop: 14,
-              opacity: lin(frame, aiF + 8, aiF + 24),
-            }}
-          >
-            commit framework ditulis AI agent (Amp)
-          </div>
-        </div>
-      )}
+            <div
+              style={{
+                position: 'absolute',
+                top: 762,
+                left: 60,
+                right: 60,
+                textAlign: 'center',
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 25,
+                color: MUT,
+                opacity: lin(frame, chips0F, chips0F + 20),
+              }}
+            >
+              routing · ORM · queue · mail · auth · session · Inertia
+            </div>
+          </AbsoluteFill>
+        )}
 
-      {frame >= skillF - 2 && (
-        <div style={{position: 'absolute', top: 978, left: 70, right: 70, display: 'flex', justifyContent: 'center'}}>
-          <div
-            style={{
-              background: INK,
-              borderRadius: 999,
-              padding: '20px 38px',
-              textAlign: 'center',
-              fontFamily: 'Mono',
-              fontWeight: 700,
-              fontSize: 26,
-              lineHeight: 1.4,
-              color: CREAM,
-              boxShadow: '0 14px 32px rgba(22, 19, 14, 0.16)',
-              transform: `scale(${0.6 + 0.4 * skillP})`,
-              opacity: skillP,
-            }}
-          >
-            <span style={{color: ORANGE}}>AI SKILLS INCLUDED</span> — tiap app baru dibekali skill AI agent
-          </div>
-        </div>
-      )}
+        {/* V6 AI */}
+        {!inV5 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+              <Headline
+                frame={f6}
+                size={62}
+                parts={[
+                  {t: 'Mayoritas kode', k: 'ink'},
+                  {t: 'ditulis AI', k: 'bar'},
+                ]}
+              />
+            </div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 430,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 24,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: 'Pop',
+                  fontWeight: 900,
+                  fontSize: 170,
+                  color: ORANGE,
+                  letterSpacing: -4,
+                  lineHeight: 1,
+                }}
+              >
+                {`${aiPct}%`}
+              </span>
+              <div style={{transform: `translateY(${Math.sin(f6 * 0.12) * 8}px) rotate(-12deg)`}}>
+                <CrabIcon width={115} height={96} />
+              </div>
+            </div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 660,
+                left: 60,
+                right: 60,
+                textAlign: 'center',
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 27,
+                color: INK,
+                opacity: aiLabelP,
+              }}
+            >
+              commit framework ditulis AI agent (Amp)
+            </div>
+
+            {frame >= skillF - 2 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 760,
+                  left: 60,
+                  right: 60,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  transform: `scale(${0.86 + 0.14 * skillP})`,
+                  opacity: skillP,
+                }}
+              >
+                <div
+                  style={{
+                    background: INK,
+                    color: '#FFFFFF',
+                    fontFamily: 'Mono',
+                    fontWeight: 700,
+                    fontSize: 26,
+                    borderRadius: 999,
+                    padding: '16px 32px',
+                    border: `2px solid ${INK}`,
+                    boxShadow: '5px 5px 0 rgba(23,20,15,0.3)',
+                    textAlign: 'center',
+                  }}
+                >
+                  AI SKILLS INCLUDED — tiap app baru dibekali skill AI agent
+                </div>
+              </div>
+            )}
+          </AbsoluteFill>
+        )}
+      </AbsoluteFill>
     </Cam>
   );
 };
 
-/* ---------------- SCENE 4 — RUST GAP ---------------- */
+/* ---------------- SCENE 4 (V7 GAP) ---------------- */
 const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
-  const s4 = cues.bounds[2];
-  const dur = fr(cues.bounds[3] - s4);
-  const betaF = fr(cues.ev.beta_stamp - s4);
-  const bladeF = fr(cues.ev.blade_x - s4);
-  const rollbackF = fr(cues.ev.rollback_x - s4);
-
-  const betaP = spr(frame, betaF, 8, 175);
-  const scShake = shake(frame - betaF, 11) + shake(frame - bladeF, 6) + shake(frame - rollbackF, 6);
+  const segStart = cues.bounds[2];
+  const dur = fr(cues.bounds[3] - segStart);
+  const betaF = fr(cues.ev.beta_stamp - segStart);
+  const bladeF = fr(cues.ev.blade_x - segStart);
+  const rollbackF = fr(cues.ev.rollback_x - segStart);
 
   const rows = [
-    {label: 'Blade', tag: 'BELUM ADA', ok: false, strikeAt: bladeF},
-    {label: 'migration — forward only', tag: 'BISA', ok: true, strikeAt: -1},
-    {label: 'migration — rollback', tag: 'BELUM BISA', ok: false, strikeAt: rollbackF},
+    {
+      text: 'Blade',
+      tag: 'BELUM ADA',
+      tagBg: RED,
+      strikeF: bladeF,
+    },
+    {
+      text: 'migration — forward only',
+      tag: 'BISA',
+      tagBg: GREEN,
+      strikeF: null,
+    },
+    {
+      text: 'migration — rollback',
+      tag: 'BELUM BISA',
+      tagBg: RED,
+      strikeF: rollbackF,
+    },
   ];
 
   return (
     <Cam frame={frame} dur={dur}>
-      <AbsoluteFill style={{transform: `translateX(${scShake}px)`}}>
-        <div style={{position: 'absolute', top: 256, left: 60, right: 60}}>
-          <KineticWords text="TAPI MASIH BETA" frame={frame} delay={2} size={56} color={ORANGE_D} />
+      <AbsoluteFill>
+        <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+          <Headline
+            frame={frame}
+            size={64}
+            parts={[
+              {t: 'Tapi ini', k: 'ink'},
+              {t: 'masih beta', k: 'bar'},
+            ]}
+          />
         </div>
 
         <div
           style={{
             position: 'absolute',
-            top: 452,
-            left: 130,
-            width: 820,
+            top: 470,
+            left: 120,
+            width: 840,
             display: 'flex',
             flexDirection: 'column',
-            gap: 30,
+            gap: 28,
           }}
         >
           {rows.map((r, i) => {
-            const rp = spr(frame, 4 + i * 5, 11, 190);
-            const strikeW =
-              r.strikeAt >= 0 ? lin(frame, r.strikeAt, r.strikeAt + 14, 0, 100, Easing.out(Easing.cubic)) : 0;
+            const p = spr(frame, 8 + i * 10, 11, 185);
+            const strikeP =
+              r.strikeF !== null ? lin(frame, r.strikeF, r.strikeF + 10, 0, 1, Easing.out(Easing.cubic)) : 0;
             return (
               <div
-                key={r.label}
+                key={r.text}
                 style={{
-                  minHeight: 124,
-                  boxSizing: 'border-box',
-                  background: CARD,
-                  border: `2px solid ${r.ok ? GREEN : strikeW > 5 ? RED : LINE}`,
-                  borderRadius: 22,
-                  padding: '28px 30px',
+                  ...CARD_STYLE,
+                  padding: '26px 32px',
                   display: 'flex',
-                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  boxShadow: CARD_SHADOW,
-                  transform: `translateX(${(1 - rp) * 60}px)`,
-                  opacity: rp,
+                  justifyContent: 'space-between',
+                  gap: 20,
+                  transform: `translateY(${(1 - p) * 24}px)`,
+                  opacity: p,
                 }}
               >
                 <div style={{position: 'relative', display: 'inline-block'}}>
-                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 30, color: strikeW > 60 ? MUT : INK}}>
-                    {r.label}
+                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 31, color: INK}}>
+                    {r.text}
                   </span>
-                  {r.strikeAt >= 0 && frame >= r.strikeAt && (
+                  {r.strikeF !== null && (
                     <div
                       style={{
                         position: 'absolute',
                         left: -6,
-                        top: '52%',
+                        right: -6,
+                        top: '50%',
                         height: 6,
-                        width: `${strikeW * 1.05}%`,
                         background: RED,
                         borderRadius: 3,
-                        transform: 'translateY(-50%)',
+                        transform: `translateY(-50%) scaleX(${strikeP})`,
+                        transformOrigin: 'left center',
                       }}
                     />
                   )}
                 </div>
+
                 <div
                   style={{
+                    background: r.tagBg,
+                    color: '#FFFFFF',
                     fontFamily: 'Mono',
                     fontWeight: 700,
                     fontSize: 24,
-                    color: CREAM,
-                    background: r.ok ? GREEN : RED,
                     borderRadius: 10,
-                    padding: '10px 18px',
+                    padding: '8px 18px',
+                    border: `2px solid ${INK}`,
                     flexShrink: 0,
                   }}
                 >
@@ -1062,366 +1673,540 @@ const Scene4: React.FC = () => {
           })}
         </div>
 
-        {frame >= betaF - 2 && (
-          <div
-            style={{
-              position: 'absolute',
-              right: 90,
-              top: 960,
-              border: `6px solid ${RED}`,
-              borderRadius: 20,
-              padding: '16px 32px',
-              background: 'rgba(255, 253, 246, 0.94)',
-              boxShadow: '0 14px 30px rgba(217, 43, 31, 0.16)',
-              transform: `scale(${2.2 - 1.2 * betaP}) rotate(-10deg)`,
-              opacity: Math.min(1, betaP * 2.4),
-              zIndex: 4,
-            }}
-          >
-            <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 46, color: RED, letterSpacing: 1}}>
-              MASIH BETA
-            </div>
-          </div>
-        )}
+        <Sticker
+          text="MASIH BETA"
+          bg={RED}
+          rotate={6}
+          frame={frame}
+          delay={betaF}
+          style={{position: 'absolute', top: 980, right: 90}}
+        />
       </AbsoluteFill>
     </Cam>
   );
 };
 
-/* ---------------- SCENE 5 — GO ---------------- */
+/* ---------------- SCENE 5 (V8 GO INTRO, V9 GO STDLIB/VS) ---------------- */
 const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
-  const s5 = cues.bounds[3];
-  const dur = fr(cues.bounds[4] - s5);
-  const goF = fr(cues.ev.go_panel - s5);
-  const zeroF = fr(cues.ev.zero_chip - s5);
-  const vsF = fr(cues.ev.vs_in - s5);
+  const segStart = cues.bounds[3];
+  const dur = fr(cues.bounds[4] - segStart);
+  const goPanelF = fr(cues.ev.go_panel - segStart);
+  const zeroF = fr(cues.ev.zero_chip - segStart);
+  const vsF = fr(cues.ev.vs_in - segStart);
 
-  const headP = spr(frame, goF, 11, 180);
-  const underlineW = lin(frame, goF + 6, goF + 24, 0, 100, Easing.out(Easing.cubic));
-  const zeroP = spr(frame, zeroF, 8, 200);
-  const zeroSq = frame >= zeroF ? squash(frame - zeroF) : {sx: 1, sy: 1};
-  const vsP = spr(frame, vsF, 11, 165);
-  const vsBadgeP = spr(frame, vsF + 6, 9, 200);
-  const scShake = shake(frame - zeroF, 10);
+  const inV8 = frame < zeroF;
+  const goCardP = spr(frame, goPanelF, 11, 180);
+  const subV8P = spr(frame, fr(1.2), 12, 180);
 
-  const goPills = ['stdlib net/http', 'goroutines'];
-  const rustPros = ['kecepatan maksimal', 'rasa magical Laravel'];
-  const goPros = ['hampir sama kencang', 'bahasa simpel', 'compile hitungan detik'];
+  const f9 = frame - zeroF;
+  const pillsP = spr(f9, 0, 11, 185);
+  const barSlamP = spr(f9, 2, 8, 250, 0.65);
+  const vsCardP = spr(frame, vsF, 11, 180);
+  const colSlideP = spr(frame, vsF + 4, 11, 175);
 
   return (
     <Cam frame={frame} dur={dur}>
-      <AbsoluteFill style={{transform: `translateX(${scShake}px)`}}>
-        <div
-          style={{
-            position: 'absolute',
-            top: 235,
-            left: 110,
-            width: 860,
-            textAlign: 'center',
-            transform: `scale(${0.9 + 0.1 * headP})`,
-            opacity: headP,
-          }}
-        >
-          <div style={{display: 'inline-block'}}>
-            <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 100, lineHeight: 1.02, color: INK}}>
-              LARAVEL GO
-            </div>
+      <AbsoluteFill>
+        {/* V8 GO INTRO */}
+        {inV8 && (
+          <AbsoluteFill>
             <div
               style={{
-                height: 10,
-                width: `${underlineW}%`,
-                background: ORANGE,
-                borderRadius: 6,
-                marginTop: 6,
-              }}
-            />
-          </div>
-          <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT, marginTop: 14}}>
-            beta · rilis 2 Desember
-          </div>
-        </div>
-
-        <div style={{position: 'absolute', top: 432, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 22}}>
-          {goPills.map((pill, i) => {
-            const pp = spr(frame, goF + 26 + i * 14, 9, 200);
-            return (
-              <div
-                key={pill}
-                style={{
-                  fontFamily: 'Mono',
-                  fontWeight: 700,
-                  fontSize: 28,
-                  color: INK,
-                  background: CARD,
-                  border: `2px solid ${ORANGE}`,
-                  borderRadius: 999,
-                  padding: '12px 28px',
-                  boxShadow: CARD_SHADOW,
-                  transform: `scale(${pp})`,
-                  opacity: pp,
-                }}
-              >
-                {pill}
-              </div>
-            );
-          })}
-        </div>
-
-        {frame >= zeroF - 2 && (
-          <div style={{position: 'absolute', top: 552, left: 70, right: 70, display: 'flex', justifyContent: 'center'}}>
-            <div
-              style={{
-                background: ORANGE,
-                color: CREAM,
-                fontFamily: 'Pop',
-                fontWeight: 900,
-                fontSize: 50,
-                lineHeight: 1.1,
-                padding: '22px 40px',
-                borderRadius: 22,
+                position: 'absolute',
+                top: 230,
+                left: 60,
+                right: 60,
                 textAlign: 'center',
-                boxShadow: '0 14px 34px rgba(232, 93, 31, 0.25)',
-                transform: `scale(${(1.8 - 0.8 * zeroP) * zeroSq.sx}, ${(1.8 - 0.8 * zeroP) * zeroSq.sy})`,
-                opacity: Math.min(1, zeroP * 2.5),
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 25,
+                color: MUT,
+                letterSpacing: 1.5,
               }}
             >
-              0 FRAMEWORK PIHAK KETIGA
-            </div>
-          </div>
-        )}
-
-        {frame >= vsF - 4 && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 745,
-              left: 110,
-              width: 860,
-              background: CARD,
-              border: `2px solid ${LINE}`,
-              borderRadius: 26,
-              padding: '34px 30px',
-              boxSizing: 'border-box',
-              boxShadow: CARD_SHADOW,
-              display: 'flex',
-              alignItems: 'stretch',
-              gap: 18,
-              overflow: 'hidden',
-              opacity: lin(frame, vsF - 4, vsF + 6),
-            }}
-          >
-            <div style={{flex: 1, transform: `translateX(${(1 - vsP) * -140}px)`, opacity: vsP}}>
-              <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 44, color: ORANGE, marginBottom: 20}}>RUST</div>
-              <div style={{display: 'flex', flexDirection: 'column', gap: 18}}>
-                {rustPros.map((item) => (
-                  <div key={item} style={{display: 'flex', alignItems: 'flex-start', gap: 12}}>
-                    <div style={{width: 12, height: 12, borderRadius: 6, background: ORANGE, marginTop: 12, flexShrink: 0}} />
-                    <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 28, lineHeight: 1.3, color: INK}}>
-                      {item}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              SEHARI SETELAHNYA — 2 DESEMBER
             </div>
 
-            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: 76, flexShrink: 0}}>
-              <div style={{width: 2, flex: 1, background: LINE}} />
-              <div
-                style={{
-                  margin: '14px 0',
-                  fontFamily: 'Pop',
-                  fontWeight: 900,
-                  fontSize: 32,
-                  color: CREAM,
-                  background: ORANGE,
-                  borderRadius: 14,
-                  padding: '10px 14px',
-                  transform: `scale(${vsBadgeP})`,
-                }}
-              >
-                VS
-              </div>
-              <div style={{width: 2, flex: 1, background: LINE}} />
-            </div>
-
-            <div style={{flex: 1, transform: `translateX(${(1 - vsP) * 140}px)`, opacity: vsP}}>
-              <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 44, color: INK, marginBottom: 20}}>GO</div>
-              <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
-                {goPros.map((item) => (
-                  <div key={item} style={{display: 'flex', alignItems: 'flex-start', gap: 12}}>
-                    <div style={{width: 12, height: 12, borderRadius: 6, background: INK, marginTop: 12, flexShrink: 0}} />
-                    <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 28, lineHeight: 1.3, color: INK}}>
-                      {item}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </AbsoluteFill>
-    </Cam>
-  );
-};
-
-/* ---------------- SCENE 6 — BENCHMARK ---------------- */
-const BENCH_ROWS = [
-  {text: 'Laravel Rust — 1.774 req/s · median 65 ms · RAM 179 MB', color: ORANGE_D, bg: CARD2, bold: true},
-  {text: 'Rocket — 1.623 req/s', color: INK, bg: CARD, bold: false},
-  {text: 'Beego (Go) — 1.596 req/s', color: INK, bg: CARD, bold: false},
-  {text: 'Rails — 253 req/s', color: MUT, bg: CARD, bold: false},
-  {text: 'Django — 183 req/s', color: MUT, bg: CARD, bold: false},
-  {text: 'Laravel PHP — 97 req/s · median 1.995 ms · RAM 481 MB', color: RED, bg: CARD, bold: true},
-];
-
-const Scene6: React.FC = () => {
-  const frame = useCurrentFrame();
-  const s6 = cues.bounds[4];
-  const dur = fr(cues.bounds[5] - s6);
-  const countF = fr(cues.ev.count0 - s6);
-  const rustSlamF = fr(cues.ev.rust_slam - s6);
-  const phpF = fr(cues.ev.php_in - s6);
-  const x18F = fr(cues.ev.bench_x18 - s6);
-
-  const rustPct = lin(frame, countF, rustSlamF, 0, 100, Easing.out(Easing.cubic));
-  const rustVal = Math.round(lin(frame, countF, rustSlamF, 0, 1774, Easing.out(Easing.cubic)));
-  const rustSlamP = spr(frame, rustSlamF, 9, 200);
-  const phpP = spr(frame, phpF, 10, 190);
-  const phpVal = Math.round(lin(frame, phpF, phpF + 16, 0, 97, Easing.out(Easing.cubic)));
-  const phpBarW = lin(frame, phpF, phpF + 16, 0, (97 / 1774) * 100, Easing.out(Easing.cubic));
-  const x18P = spr(frame, x18F, 8, 175);
-
-  const scShake = shake(frame - rustSlamF, 11) + shake(frame - phpF, 6) + shake(frame - x18F, 15);
-
-  return (
-    <Cam frame={frame} dur={dur}>
-      <AbsoluteFill style={{transform: `translateX(${scShake}px)`}}>
-        <div style={{position: 'absolute', top: 222, left: 60, right: 60, textAlign: 'center'}}>
-          <KineticWords text="BENCHMARK RESMI LARAVEL" frame={frame} delay={4} size={52} color={INK} />
-          <div style={{fontFamily: 'Mono', fontWeight: 400, fontSize: 25, color: MUT, marginTop: 12, opacity: lin(frame, 16, 32)}}>
-            k6 · aplikasi sama · server 4 GB + MySQL
-          </div>
-        </div>
-
-        {/* Bar 1: Laravel Rust */}
-        <div style={{position: 'absolute', top: 382, left: 90, width: 900, opacity: lin(frame, countF - 14, countF)}}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
-            <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 30, color: ORANGE_D}}>LARAVEL RUST</div>
-            <div style={{transform: `scale(${frame >= rustSlamF ? 0.92 + 0.08 * rustSlamP : 1})`}}>
-              <span style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 84, lineHeight: 1, color: INK}}>
-                {fmtID(rustVal)}
-              </span>
-              <span style={{fontFamily: 'Pop', fontWeight: 600, fontSize: 38, color: MUT}}> req/s</span>
-            </div>
-          </div>
-          <div
-            style={{
-              marginTop: 10,
-              height: 32,
-              borderRadius: 10,
-              background: CARD2,
-              border: `2px solid ${LINE}`,
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{height: '100%', width: `${rustPct}%`, background: ORANGE, borderRadius: 8}} />
-          </div>
-        </div>
-
-        {/* Bar 2: Laravel PHP */}
-        {frame >= phpF - 4 && (
-          <div style={{position: 'absolute', top: 556, left: 90, width: 900, opacity: phpP}}>
-            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
-              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 30, color: INK}}>LARAVEL PHP</div>
-              <div>
-                <span style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 84, lineHeight: 1, color: INK}}>
-                  {phpVal}
-                </span>
-                <span style={{fontFamily: 'Pop', fontWeight: 600, fontSize: 38, color: MUT}}> req/s</span>
-              </div>
-            </div>
             <div
               style={{
-                marginTop: 10,
-                height: 32,
-                borderRadius: 10,
-                background: CARD2,
-                border: `2px solid ${LINE}`,
-                overflow: 'hidden',
+                position: 'absolute',
+                top: 330,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: 34,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 32,
+                transform: `scale(${0.92 + 0.08 * goCardP}) translateY(${(1 - goCardP) * 26}px)`,
+                opacity: goCardP,
               }}
             >
-              <div style={{height: '100%', width: `${phpBarW}%`, background: INK, borderRadius: 8}} />
+              <GoTile size={172} textSize={78} radius={28} />
+              <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14}}>
+                <div
+                  style={{
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 84,
+                    color: INK,
+                    letterSpacing: -1,
+                    lineHeight: 0.95,
+                  }}
+                >
+                  Laravel
+                </div>
+                <div
+                  style={{
+                    background: INK,
+                    color: '#FFFFFF',
+                    fontFamily: 'Mono',
+                    fontWeight: 700,
+                    fontSize: 27,
+                    padding: '8px 22px',
+                    borderRadius: 999,
+                    border: `2px solid ${INK}`,
+                    boxShadow: PILL_SHADOW,
+                  }}
+                >
+                  versi Go
+                </div>
+              </div>
+              <Sticker
+                text="BARU!"
+                bg={ORANGE}
+                rotate={6}
+                frame={frame}
+                delay={goPanelF + fr(0.3)}
+                style={{position: 'absolute', top: -24, right: -18}}
+              />
             </div>
-          </div>
+
+            <div
+              style={{
+                position: 'absolute',
+                top: 635,
+                left: 60,
+                right: 60,
+                textAlign: 'center',
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 27,
+                color: INK,
+                opacity: subV8P,
+                transform: `translateY(${(1 - subV8P) * 14}px)`,
+              }}
+            >
+              fiturnya setara versi Rust
+            </div>
+          </AbsoluteFill>
         )}
 
-        {/* Table CARD */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 730,
-            left: 80,
-            width: 920,
-            boxSizing: 'border-box',
-            background: CARD,
-            border: `2px solid ${LINE}`,
-            borderRadius: 22,
-            padding: '16px 20px',
-            boxShadow: CARD_SHADOW,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-            opacity: lin(frame, rustSlamF + 4, rustSlamF + 14),
-          }}
-        >
-          {BENCH_ROWS.map((row, i) => {
-            const rp = spr(frame, rustSlamF + 10 + i * 10, 11, 185);
-            return (
+        {/* V9 GO STDLIB / VS */}
+        {!inV8 && (
+          <AbsoluteFill>
+            <div
+              style={{
+                position: 'absolute',
+                top: 235,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 20,
+                transform: `scale(${0.92 + 0.08 * pillsP})`,
+                opacity: pillsP,
+              }}
+            >
+              {['stdlib net/http', 'goroutines'].map((txt) => (
+                <div
+                  key={txt}
+                  style={{
+                    background: CARD,
+                    border: `2px solid ${INK}`,
+                    borderRadius: 999,
+                    padding: '12px 26px',
+                    boxShadow: PILL_SHADOW,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{width: 11, height: 11, borderRadius: 99, background: ORANGE}} />
+                  <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: INK}}>{txt}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Highlight bar */}
+            <div
+              style={{
+                position: 'absolute',
+                top: 365,
+                left: 60,
+                right: 60,
+                display: 'flex',
+                justifyContent: 'center',
+              }}
+            >
               <div
-                key={row.text}
                 style={{
-                  height: 54,
-                  boxSizing: 'border-box',
-                  background: row.bg,
-                  borderRadius: 12,
-                  padding: '0 16px',
+                  position: 'relative',
+                  background: ORANGE,
+                  color: '#FFFFFF',
+                  fontFamily: 'Serif',
+                  fontWeight: 900,
+                  fontStyle: 'italic',
+                  fontSize: 54,
+                  padding: '10px 28px',
+                  borderRadius: 6,
+                  transform: `scale(${0.75 + 0.25 * barSlamP})`,
+                  opacity: Math.min(1, barSlamP * 1.4),
+                }}
+              >
+                0 framework pihak ketiga
+                <SelectionHandles />
+              </div>
+            </div>
+
+            {/* VS Card */}
+            {frame >= vsF - 2 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 600,
+                  left: 100,
+                  width: 880,
+                  ...CARD_STYLE,
+                  padding: 30,
                   display: 'flex',
                   alignItems: 'center',
-                  fontFamily: 'Mono',
-                  fontWeight: row.bold ? 700 : 400,
-                  fontSize: 25,
-                  color: row.color,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  transform: `translateY(${(1 - rp) * 20}px)`,
-                  opacity: rp,
+                  justifyContent: 'space-between',
+                  gap: 18,
+                  transform: `scale(${0.93 + 0.07 * vsCardP})`,
+                  opacity: vsCardP,
                 }}
               >
-                {row.text}
+                {/* Left Rust */}
+                <div
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 14,
+                    transform: `translateX(${(1 - colSlideP) * -45}px)`,
+                    opacity: colSlideP,
+                  }}
+                >
+                  <Tile bg={PEACH} size={120} radius={24}>
+                    <CrabIcon width={84} height={70} />
+                  </Tile>
+                  <div
+                    style={{
+                      background: ORANGE,
+                      color: '#FFFFFF',
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 23,
+                      padding: '6px 20px',
+                      borderRadius: 999,
+                      border: `2px solid ${INK}`,
+                    }}
+                  >
+                    RUST
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 24,
+                      color: INK,
+                      textAlign: 'center',
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <div>kecepatan maksimal</div>
+                    <div>rasa magical Laravel</div>
+                  </div>
+                </div>
+
+                {/* Center VS */}
+                <div
+                  style={{
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 40,
+                    color: ORANGE_D,
+                    padding: '0 8px',
+                    flexShrink: 0,
+                  }}
+                >
+                  VS
+                </div>
+
+                {/* Right Go */}
+                <div
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 14,
+                    transform: `translateX(${(1 - colSlideP) * 45}px)`,
+                    opacity: colSlideP,
+                  }}
+                >
+                  <GoTile size={120} textSize={54} radius={24} />
+                  <div
+                    style={{
+                      background: INK,
+                      color: '#FFFFFF',
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 23,
+                      padding: '6px 20px',
+                      borderRadius: 999,
+                      border: `2px solid ${INK}`,
+                    }}
+                  >
+                    GO
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 24,
+                      color: INK,
+                      textAlign: 'center',
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <div>hampir sama kencang</div>
+                    <div>bahasa simpel</div>
+                    <div>compile hitungan detik</div>
+                  </div>
+                </div>
               </div>
-            );
-          })}
+            )}
+          </AbsoluteFill>
+        )}
+      </AbsoluteFill>
+    </Cam>
+  );
+};
+
+/* ---------------- SCENE 6 (V10 BENCHMARK) ---------------- */
+const Scene6: React.FC = () => {
+  const frame = useCurrentFrame();
+  const segStart = cues.bounds[4];
+  const dur = fr(cues.bounds[5] - segStart);
+  const count0F = fr(cues.ev.count0 - segStart);
+  const rustSlamF = fr(cues.ev.rust_slam - segStart);
+  const phpF = fr(cues.ev.php_in - segStart);
+  const x18F = fr(cues.ev.bench_x18 - segStart);
+
+  const chartP = spr(frame, 10, 11, 180);
+  const rustT = lin(frame, count0F, rustSlamF, 0, 1, Easing.out(Easing.cubic));
+  const rustReq = Math.round(rustT * 1774);
+  const rustBarPct = rustT * 100;
+  const phpPulse = frame >= phpF ? 1 + 0.04 * Math.sin(Math.min(Math.PI, (frame - phpF) * 0.3)) : 1;
+
+  const x18P = spr(frame, x18F, 8, 260, 0.65);
+  const x18Sh = shake(frame - x18F, 14);
+  const tableP = spr(frame, rustSlamF, 11, 180);
+
+  const tableRows = [
+    {text: 'Laravel Rust — 1.774 req/s · median 65 ms · RAM 179 MB', color: ORANGE_D, bold: true},
+    {text: 'Rocket — 1.623 req/s', color: INK, bold: false},
+    {text: 'Beego (Go) — 1.596 req/s', color: INK, bold: false},
+    {text: 'Rails — 253 req/s', color: INK, bold: false},
+    {text: 'Django — 183 req/s', color: INK, bold: false},
+    {text: 'Laravel PHP — 97 req/s · median 1.995 ms · RAM 481 MB', color: RED, bold: true},
+  ];
+
+  return (
+    <Cam frame={frame} dur={dur}>
+      <AbsoluteFill>
+        <div style={{position: 'absolute', top: 210, left: 60, right: 60}}>
+          <Headline
+            frame={frame}
+            size={62}
+            parts={[
+              {t: 'Benchmark', k: 'ink'},
+              {t: 'resmi Laravel', k: 'bar'},
+            ]}
+          />
         </div>
 
-        {frame >= x18F - 2 && (
+        {/* Big 18x hero */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 340,
+            left: 60,
+            right: 60,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 23, color: MUT, letterSpacing: 2}}>
+            RUST VS PHP
+          </div>
+          {frame >= x18F - 2 && (
+            <div
+              style={{
+                fontFamily: 'Pop',
+                fontWeight: 900,
+                fontSize: 148,
+                color: ORANGE,
+                lineHeight: 0.95,
+                letterSpacing: -3,
+                transform: `scale(${0.7 + 0.3 * x18P}) translateX(${x18Sh}px)`,
+                opacity: Math.min(1, x18P * 1.4),
+              }}
+            >
+              18×
+            </div>
+          )}
+        </div>
+
+        {/* Chart card */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 545,
+            left: 100,
+            width: 880,
+            ...CARD_STYLE,
+            padding: '24px 30px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+            transform: `scale(${0.94 + 0.06 * chartP})`,
+            opacity: chartP,
+          }}
+        >
+          <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 23, color: MUT, letterSpacing: 1.5}}>
+            REQUEST / DETIK · K6
+          </div>
+
+          {/* PHP row */}
+          <div style={{display: 'flex', alignItems: 'center', gap: 18, transform: `scale(${phpPulse})`}}>
+            <div style={{width: 110, fontFamily: 'Pop', fontWeight: 900, fontSize: 34, color: INK}}>PHP</div>
+            <div
+              style={{
+                flex: 1,
+                height: 28,
+                background: CARD2,
+                borderRadius: 9,
+                border: `2px solid ${INK}`,
+                overflow: 'hidden',
+              }}
+            >
+              <div style={{width: '5.5%', height: '100%', background: INK}} />
+            </div>
+            <div style={{width: 185, textAlign: 'right', fontFamily: 'Mono', fontWeight: 700, fontSize: 27, color: INK}}>
+              97 req/s
+            </div>
+          </div>
+
+          {/* Rust row */}
+          <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+            <div style={{width: 110, fontFamily: 'Pop', fontWeight: 900, fontSize: 34, color: INK}}>Rust</div>
+            <div
+              style={{
+                flex: 1,
+                height: 28,
+                background: CARD2,
+                borderRadius: 9,
+                border: `2px solid ${INK}`,
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${rustBarPct}%`,
+                  height: '100%',
+                  background: ORANGE,
+                  borderRight: rustBarPct > 2 && rustBarPct < 99.5 ? `2px solid ${INK}` : 'none',
+                }}
+              />
+            </div>
+            <div style={{width: 185, textAlign: 'right', fontFamily: 'Mono', fontWeight: 700, fontSize: 27, color: INK}}>
+              {`${fmtID(rustReq)} req/s`}
+            </div>
+          </div>
+        </div>
+
+        {/* Table card */}
+        {frame >= rustSlamF - 2 && (
           <div
             style={{
               position: 'absolute',
-              right: 70,
-              top: 845,
-              border: `6px solid ${RED}`,
-              borderRadius: 20,
-              padding: '14px 28px',
-              background: 'rgba(255, 253, 246, 0.94)',
-              boxShadow: '0 14px 30px rgba(217, 43, 31, 0.16)',
-              transform: `scale(${2.2 - 1.2 * x18P}) rotate(-10deg)`,
-              opacity: Math.min(1, x18P * 2.5),
-              zIndex: 4,
+              top: 805,
+              left: 100,
+              width: 880,
+              ...CARD_STYLE,
+              padding: '20px 30px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              opacity: tableP,
+              transform: `translateY(${(1 - tableP) * 18}px)`,
             }}
           >
-            <div style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 50, color: RED, letterSpacing: 1}}>
-              18x LIPAT
+            {tableRows.map((r, i) => {
+              const rp = spr(frame, rustSlamF + i * 6, 12, 190);
+              return (
+                <div
+                  key={r.text}
+                  style={{
+                    fontFamily: 'Mono',
+                    fontWeight: r.bold ? 700 : 400,
+                    fontSize: 23,
+                    color: r.color,
+                    lineHeight: 1.35,
+                    opacity: rp,
+                    transform: `translateX(${(1 - rp) * 16}px)`,
+                  }}
+                >
+                  {r.text}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Footnote pill */}
+        {frame >= rustSlamF + 18 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 1105,
+              left: 60,
+              right: 60,
+              display: 'flex',
+              justifyContent: 'center',
+              opacity: lin(frame, rustSlamF + 18, rustSlamF + 30),
+            }}
+          >
+            <div
+              style={{
+                background: CARD,
+                border: `2px solid ${INK}`,
+                borderRadius: 999,
+                padding: '10px 24px',
+                boxShadow: PILL_SHADOW,
+                fontFamily: 'Mono',
+                fontWeight: 700,
+                fontSize: 22,
+                color: INK,
+              }}
+            >
+              BENCHMARK RESMI LARAVEL · SERVER 4 GB + MYSQL
             </div>
           </div>
         )}
@@ -1430,489 +2215,706 @@ const Scene6: React.FC = () => {
   );
 };
 
-/* ---------------- SCENE 7 — CAVEAT ---------------- */
+/* ---------------- SCENE 7 (V11 LATENCY, V12 RESOURCE) ---------------- */
 const Scene7: React.FC = () => {
   const frame = useCurrentFrame();
-  const s7 = cues.bounds[5];
-  const dur = fr(cues.bounds[6] - s7);
-  const latF = fr(cues.ev.lat_in - s7);
-  const cpuF = fr(cues.ev.cpu_in - s7);
-  const ramF = fr(cues.ev.ram_in - s7);
-  const murahF = fr(cues.ev.murah_in - s7);
+  const segStart = cues.bounds[5];
+  const dur = fr(cues.bounds[6] - segStart);
+  const latF = fr(cues.ev.lat_in - segStart);
+  const cpuF = fr(cues.ev.cpu_in - segStart);
+  const ramF = fr(cues.ev.ram_in - segStart);
+  const murahF = fr(cues.ev.murah_in - segStart);
 
-  const latP = spr(frame, latF, 10, 185);
-  const cpuPanelP = spr(frame, cpuF - 6, 11, 180);
-  const ramPanelP = spr(frame, ramF - 6, 11, 180);
+  const inV11 = frame < cpuF;
+  const latCardP = spr(frame, 8, 11, 180);
+  const miripDelay = latF + fr(0.4);
+  const miripF = frame - miripDelay;
+  const miripP = spr(frame, miripDelay, 8, 250, 0.6);
+  const miripScale = 2.2 - 1.2 * miripP;
+  const miripSh = shake(miripF, 7);
 
-  const cpuRustTenths = Math.round(lin(frame, cpuF, cpuF + 50, 0, 42, Easing.out(Easing.cubic)));
-  const cpuPhpTenths = Math.round(lin(frame, cpuF, cpuF + 50, 0, 524, Easing.out(Easing.cubic)));
-  const cpuRustBar = lin(frame, cpuF, cpuF + 50, 0, 8, Easing.out(Easing.cubic));
-  const cpuPhpBar = lin(frame, cpuF, cpuF + 50, 0, 100, Easing.out(Easing.cubic));
+  // V12 resource bars
+  const f12 = frame - cpuF;
+  const cpuCardP = spr(f12, 0, 11, 180);
+  const cpuT = lin(frame, cpuF, cpuF + 45, 0, 1, Easing.out(Easing.cubic));
+  const rustCpu = (cpuT * 4.2).toFixed(1).replace('.', ',');
+  const phpCpu = (cpuT * 52.4).toFixed(1).replace('.', ',');
 
-  const ramRustMb = Math.round(lin(frame, ramF, ramF + 50, 0, 16, Easing.out(Easing.cubic)));
-  const ramPhpMb = Math.round(lin(frame, ramF, ramF + 50, 0, 134, Easing.out(Easing.cubic)));
-  const ramRustBar = lin(frame, ramF, ramF + 50, 0, 12, Easing.out(Easing.cubic));
-  const ramPhpBar = lin(frame, ramF, ramF + 50, 0, 100, Easing.out(Easing.cubic));
+  const ramCardP = spr(frame, ramF, 11, 180);
+  const ramT = lin(frame, ramF, ramF + 45, 0, 1, Easing.out(Easing.cubic));
+  const rustRam = Math.round(ramT * 16);
+  const phpRam = Math.round(ramT * 134);
 
-  const fmtPct = (tenths: number) => `${(tenths / 10).toFixed(1).replace('.', ',')}%`;
+  const murahP = spr(frame, murahF, 11, 180);
 
   return (
     <Cam frame={frame} dur={dur}>
-      <div
-        style={{
-          position: 'absolute',
-          top: 236,
-          left: 60,
-          right: 60,
-          textAlign: 'center',
-          fontFamily: 'Mono',
-          fontWeight: 700,
-          fontSize: 28,
-          color: MUT,
-          opacity: lin(frame, 4, 20),
-        }}
-      >
-        beban normal · 50 req/s
-      </div>
-
-      {frame >= latF - 2 && (
-        <div style={{position: 'absolute', top: 300, left: 70, right: 70, display: 'flex', justifyContent: 'center'}}>
-          <div
-            style={{
-              background: CARD,
-              border: `2px solid ${ORANGE}`,
-              borderRadius: 999,
-              padding: '18px 34px',
-              textAlign: 'center',
-              fontFamily: 'Mono',
-              fontWeight: 400,
-              fontSize: 29,
-              lineHeight: 1.35,
-              color: INK,
-              boxShadow: CARD_SHADOW,
-              transform: `scale(${0.8 + 0.2 * latP})`,
-              opacity: latP,
-            }}
-          >
-            latency semua framework: 58–78 ms —{' '}
-            <span style={{color: ORANGE_D, fontWeight: 700}}>MIRIP-MIRIP AJA</span>
-          </div>
-        </div>
-      )}
-
-      {frame >= cpuF - 6 && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 492,
-            left: 110,
-            width: 860,
-            boxSizing: 'border-box',
-            background: CARD,
-            border: `2px solid ${LINE}`,
-            borderRadius: 24,
-            padding: '24px 32px',
-            boxShadow: CARD_SHADOW,
-            transform: `translateY(${(1 - cpuPanelP) * 30}px)`,
-            opacity: cpuPanelP,
-          }}
-        >
-          <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT, marginBottom: 16}}>CPU</div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18, marginBottom: 16}}>
-            <div style={{width: 295, flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'Pop', fontWeight: 900, fontSize: 40}}>
-              <span style={{color: ORANGE}}>RUST {fmtPct(cpuRustTenths)}</span>
+      <AbsoluteFill>
+        {/* V11 LATENCY */}
+        {inV11 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 220, left: 60, right: 60}}>
+              <Headline
+                frame={frame}
+                size={64}
+                parts={[
+                  {t: 'Tapi', k: 'ink'},
+                  {t: 'jujur-jujuran', k: 'serifMuted'},
+                ]}
+              />
             </div>
+
             <div
               style={{
-                flex: 1,
-                height: 30,
-                borderRadius: 10,
-                background: CARD2,
-                border: `2px solid ${LINE}`,
-                overflow: 'hidden',
+                position: 'absolute',
+                top: 470,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: 36,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 18,
+                transform: `scale(${0.92 + 0.08 * latCardP})`,
+                opacity: latCardP,
               }}
             >
-              <div style={{height: '100%', width: `${cpuRustBar}%`, background: ORANGE, borderRadius: 8}} />
-            </div>
-          </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
-            <div style={{width: 295, flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'Pop', fontWeight: 900, fontSize: 40}}>
-              <span style={{color: INK}}>PHP {fmtPct(cpuPhpTenths)}</span>
-            </div>
-            <div
-              style={{
-                flex: 1,
-                height: 30,
-                borderRadius: 10,
-                background: CARD2,
-                border: `2px solid ${LINE}`,
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{height: '100%', width: `${cpuPhpBar}%`, background: INK, borderRadius: 8}} />
-            </div>
-          </div>
-        </div>
-      )}
+              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 24, color: MUT, letterSpacing: 1.5}}>
+                LATENCY · BEBAN NORMAL 50 REQ/S
+              </div>
+              <div
+                style={{
+                  fontFamily: 'Pop',
+                  fontWeight: 900,
+                  fontSize: 96,
+                  color: INK,
+                  letterSpacing: -2,
+                  lineHeight: 1.05,
+                }}
+              >
+                58–78 ms
+              </div>
+              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 27, color: INK}}>
+                semua framework mirip-mirip aja
+              </div>
 
-      {frame >= ramF - 6 && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 780,
-            left: 110,
-            width: 860,
-            boxSizing: 'border-box',
-            background: CARD,
-            border: `2px solid ${LINE}`,
-            borderRadius: 24,
-            padding: '24px 32px',
-            boxShadow: CARD_SHADOW,
-            transform: `translateY(${(1 - ramPanelP) * 30}px)`,
-            opacity: ramPanelP,
-          }}
-        >
-          <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT, marginBottom: 16}}>RAM</div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18, marginBottom: 16}}>
-            <div style={{width: 295, flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'Pop', fontWeight: 900, fontSize: 40}}>
-              <span style={{color: ORANGE}}>RUST {ramRustMb} MB</span>
+              {frame >= miripDelay && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: -24,
+                    right: -18,
+                    zIndex: 10,
+                    background: GREEN,
+                    color: '#FFFFFF',
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 40,
+                    letterSpacing: -0.5,
+                    border: `2.5px solid ${INK}`,
+                    borderRadius: 14,
+                    padding: '10px 22px',
+                    boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                    transform: `rotate(-6deg) scale(${miripScale}) translateX(${miripSh}px)`,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  MIRIP!
+                </div>
+              )}
             </div>
-            <div
-              style={{
-                flex: 1,
-                height: 30,
-                borderRadius: 10,
-                background: CARD2,
-                border: `2px solid ${LINE}`,
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{height: '100%', width: `${ramRustBar}%`, background: ORANGE, borderRadius: 8}} />
-            </div>
-          </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
-            <div style={{width: 295, flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'Pop', fontWeight: 900, fontSize: 40}}>
-              <span style={{color: INK}}>PHP {ramPhpMb} MB</span>
-            </div>
-            <div
-              style={{
-                flex: 1,
-                height: 30,
-                borderRadius: 10,
-                background: CARD2,
-                border: `2px solid ${LINE}`,
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{height: '100%', width: `${ramPhpBar}%`, background: INK, borderRadius: 8}} />
-            </div>
-          </div>
-        </div>
-      )}
+          </AbsoluteFill>
+        )}
 
-      {frame >= murahF - 2 && (
-        <div style={{position: 'absolute', top: 1076, left: 60, right: 60, textAlign: 'center'}}>
-          <KineticWords text="BIAYA SERVER JAUH LEBIH MURAH" frame={frame} delay={murahF} size={52} color={ORANGE} />
-          <div
-            style={{
-              fontFamily: 'Mono',
-              fontWeight: 700,
-              fontSize: 27,
-              color: INK,
-              marginTop: 14,
-              opacity: lin(frame, murahF + 14, murahF + 28),
-            }}
-          >
-            dan tahan lonjakan traffic
-          </div>
-        </div>
-      )}
+        {/* V12 RESOURCE */}
+        {!inV11 && (
+          <AbsoluteFill>
+            {/* Card CPU */}
+            <div
+              style={{
+                position: 'absolute',
+                top: 400,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: '26px 32px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+                transform: `scale(${0.94 + 0.06 * cpuCardP})`,
+                opacity: cpuCardP,
+              }}
+            >
+              <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 23, color: MUT, letterSpacing: 1.5}}>
+                CPU · BEBAN NORMAL
+              </div>
+              {[
+                {label: 'Rust', pct: 8 * cpuT, val: `${rustCpu}%`, color: ORANGE},
+                {label: 'PHP', pct: 100 * cpuT, val: `${phpCpu}%`, color: INK},
+              ].map((r) => (
+                <div key={r.label} style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                  <div style={{width: 110, fontFamily: 'Pop', fontWeight: 900, fontSize: 34, color: INK}}>
+                    {r.label}
+                  </div>
+                  <div
+                    style={{
+                      flex: 1,
+                      height: 28,
+                      background: CARD2,
+                      borderRadius: 9,
+                      border: `2px solid ${INK}`,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div style={{width: `${r.pct}%`, height: '100%', background: r.color}} />
+                  </div>
+                  <div style={{width: 130, textAlign: 'right', fontFamily: 'Mono', fontWeight: 700, fontSize: 27, color: INK}}>
+                    {r.val}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Card RAM */}
+            {frame >= ramF - 2 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 660,
+                  left: 100,
+                  width: 880,
+                  ...CARD_STYLE,
+                  padding: '26px 32px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 16,
+                  transform: `scale(${0.94 + 0.06 * ramCardP})`,
+                  opacity: ramCardP,
+                }}
+              >
+                <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 23, color: MUT, letterSpacing: 1.5}}>
+                  RAM · BEBAN NORMAL
+                </div>
+                {[
+                  {label: 'Rust', pct: 12 * ramT, val: `${rustRam} MB`, color: ORANGE},
+                  {label: 'PHP', pct: 100 * ramT, val: `${phpRam} MB`, color: INK},
+                ].map((r) => (
+                  <div key={r.label} style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                    <div style={{width: 110, fontFamily: 'Pop', fontWeight: 900, fontSize: 34, color: INK}}>
+                      {r.label}
+                    </div>
+                    <div
+                      style={{
+                        flex: 1,
+                        height: 28,
+                        background: CARD2,
+                        borderRadius: 9,
+                        border: `2px solid ${INK}`,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div style={{width: `${r.pct}%`, height: '100%', background: r.color}} />
+                    </div>
+                    <div style={{width: 130, textAlign: 'right', fontFamily: 'Mono', fontWeight: 700, fontSize: 27, color: INK}}>
+                      {r.val}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Murah headline */}
+            {frame >= murahF - 2 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 955,
+                  left: 60,
+                  right: 60,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 14,
+                  opacity: murahP,
+                }}
+              >
+                <Headline
+                  frame={frame - murahF}
+                  size={50}
+                  parts={[
+                    {t: 'Biaya server', k: 'ink'},
+                    {t: 'jauh lebih murah', k: 'bar'},
+                  ]}
+                />
+                <div style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 25, color: MUT}}>
+                  dan tahan lonjakan traffic
+                </div>
+              </div>
+            )}
+          </AbsoluteFill>
+        )}
+      </AbsoluteFill>
     </Cam>
   );
 };
 
-/* ---------------- SCENE 8 — VERDICT ---------------- */
+/* ---------------- SCENE 8 (V13 BARENG, V14 CLOSING) ---------------- */
 const Scene8: React.FC = () => {
   const frame = useCurrentFrame();
-  const s8 = cues.bounds[6];
-  const dur = fr(cues.dur - s8);
-  const verdictF = fr(cues.ev.verdict_in - s8);
+  const segStart = cues.bounds[6];
+  const dur = fr(cues.dur - segStart);
+  const verdictF = fr(cues.ev.verdict_in - segStart);
   const nggakF = verdictF + fr(1.05);
-  const fwF = fr(cues.ev.fw_chips - s8);
-  const stableF = fr(cues.ev.stable_in - s8);
-  const questionF = fr(cues.ev.question_in - s8);
+  const fwF = fr(cues.ev.fw_chips - segStart);
+  const stableF = fr(cues.ev.stable_in - segStart);
+  const questionF = fr(cues.ev.question_in - segStart);
 
-  const partAOp = lin(frame, questionF - 12, questionF, 1, 0);
-  const nggakP = spr(frame, nggakF, 8, 205);
-  const stableP = spr(frame, stableF, 10, 185);
-  const logoP = spr(frame, questionF, 10, 170);
-  const bob = Math.sin(frame * 0.11) * 6;
+  // Part A fades out over 12 frames into questionF
+  const partAOp = frame < questionF - 12 ? 1 : lin(frame, questionF - 12, questionF, 1, 0, Easing.linear);
+  const nggakP = spr(frame, nggakF, 8, 260, 0.65);
+  const nggakSh = shake(frame - nggakF, 14);
+  const bob = Math.sin(frame * 0.14) * 7;
+  const fwP = spr(frame, fwF, 11, 180);
+  const stableP = spr(frame, stableF, 11, 185);
 
-  const scShake = frame < questionF ? shake(frame - nggakF, 15) : 0;
-
-  const fwChips = [
-    {label: 'LARAVEL PHP', c: INK},
-    {label: 'LARAVEL RUST', c: ORANGE},
-    {label: 'LARAVEL GO', c: INK},
-  ];
-  const pollBtns = [
-    {label: 'TIM RUST', bg: ORANGE, fg: CREAM, border: ORANGE},
-    {label: 'TIM GO', bg: INK, fg: CREAM, border: INK},
-    {label: 'TETAP PHP', bg: CARD, fg: INK, border: ORANGE},
+  // Part B (V14 Closing)
+  const inV14 = frame >= questionF;
+  const f14 = frame - questionF;
+  const closeCardP = spr(f14, 0, 11, 180);
+  const blinkOn = Math.floor(frame / 15) % 2 === 0;
+  const pollPills = [
+    {label: 'TIM RUST', bg: ORANGE, fg: '#FFFFFF'},
+    {label: 'TIM GO', bg: INK, fg: '#FFFFFF'},
+    {label: 'TETAP PHP', bg: CARD, fg: INK},
   ];
 
   return (
-    <Cam frame={frame} dur={dur} depth={0.22}>
-      <AbsoluteFill style={{transform: `translateX(${scShake}px)`}}>
-        {/* PART A */}
+    <Cam frame={frame} dur={dur}>
+      <AbsoluteFill>
+        {/* V13 BARENG */}
         {partAOp > 0 && (
-          <div style={{opacity: partAOp}}>
-            <div style={{position: 'absolute', top: 256, left: 60, right: 60}}>
-              <KineticWords text="LARAVEL PHP MATI?" frame={frame} delay={verdictF} size={70} color={INK} />
+          <AbsoluteFill style={{opacity: partAOp}}>
+            <div style={{position: 'absolute', top: 215, left: 60, right: 60}}>
+              <Headline
+                frame={frame}
+                size={64}
+                parts={[
+                  {t: 'Laravel PHP', k: 'ink'},
+                  {t: 'mati?', k: 'ink'},
+                ]}
+              />
             </div>
 
             {frame >= nggakF - 2 && (
               <div
                 style={{
                   position: 'absolute',
-                  top: 446,
-                  left: 40,
-                  right: 40,
+                  top: 350,
+                  left: 60,
+                  right: 60,
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
-                  gap: 20,
+                  gap: 24,
+                  transform: `scale(${0.7 + 0.3 * nggakP}) translateX(${nggakSh}px)`,
+                  opacity: Math.min(1, nggakP * 1.4),
                 }}
               >
-                <div
+                <span
                   style={{
                     fontFamily: 'Pop',
                     fontWeight: 900,
-                    fontSize: 168,
-                    lineHeight: 1,
+                    fontSize: 165,
                     color: ORANGE,
-                    transform: `scale(${1.9 - 0.9 * nggakP})`,
-                    opacity: Math.min(1, nggakP * 2.5),
+                    letterSpacing: -4,
+                    lineHeight: 0.95,
                   }}
                 >
                   NGGAK.
-                </div>
-                <div
-                  style={{
-                    transform: `scale(${nggakP}) translateY(${bob}px)`,
-                    opacity: Math.min(1, nggakP * 2.5),
-                  }}
-                >
-                  <ElephantIcon width={156} height={130} />
+                </span>
+                <div style={{transform: `translateY(${bob}px)`}}>
+                  <ElephantIcon width={110} height={92} />
                 </div>
               </div>
             )}
 
-            {frame >= fwF - 4 && (
-              <div style={{position: 'absolute', top: 734, left: 40, right: 40, textAlign: 'center'}}>
-                <div style={{display: 'flex', justifyContent: 'center', gap: 18}}>
-                  {fwChips.map((chip, i) => {
-                    const cp = spr(frame, fwF + i * 9, 9, 200);
-                    return (
-                      <div
-                        key={chip.label}
-                        style={{
-                          width: 280,
-                          boxSizing: 'border-box',
-                          fontFamily: 'Pop',
-                          fontWeight: 900,
-                          fontSize: 34,
-                          color: CREAM,
-                          background: chip.c,
-                          borderRadius: 18,
-                          padding: '18px 16px',
-                          textAlign: 'center',
-                          boxShadow: CARD_SHADOW,
-                          transform: `scale(${cp})`,
-                          opacity: cp,
-                        }}
-                      >
-                        {chip.label}
-                      </div>
-                    );
-                  })}
+            {frame >= fwF - 2 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 600,
+                  left: 60,
+                  right: 60,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: 18,
+                  transform: `scale(${0.9 + 0.1 * fwP})`,
+                  opacity: fwP,
+                }}
+              >
+                {/* PHP */}
+                <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
+                  <Tile bg={LILAC} size={140} radius={26}>
+                    <ElephantIcon width={94} height={78} />
+                  </Tile>
+                  <div
+                    style={{
+                      background: CARD,
+                      color: INK,
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 22,
+                      padding: '6px 20px',
+                      borderRadius: 999,
+                      border: `2px solid ${INK}`,
+                      boxShadow: PILL_SHADOW,
+                    }}
+                  >
+                    PHP
+                  </div>
                 </div>
+
+                {/* Check 1 */}
                 <div
                   style={{
-                    fontFamily: 'Mono',
-                    fontWeight: 700,
-                    fontSize: 26,
-                    color: INK,
-                    marginTop: 26,
-                    opacity: lin(frame, fwF + 26, fwF + 44),
+                    width: 42,
+                    height: 42,
+                    borderRadius: 999,
+                    background: GREEN,
+                    border: `2px solid ${INK}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 42,
                   }}
                 >
-                  dikembangkan barengan · rilis mingguan PHP tetap jalan
+                  <CheckIcon size={22} color="#FFFFFF" strokeWidth={3.5} />
+                </div>
+
+                {/* RUST */}
+                <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
+                  <Tile bg={PEACH} size={140} radius={26}>
+                    <CrabIcon width={94} height={78} />
+                  </Tile>
+                  <div
+                    style={{
+                      background: ORANGE,
+                      color: '#FFFFFF',
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 22,
+                      padding: '6px 20px',
+                      borderRadius: 999,
+                      border: `2px solid ${INK}`,
+                      boxShadow: PILL_SHADOW,
+                    }}
+                  >
+                    RUST
+                  </div>
+                </div>
+
+                {/* Check 2 */}
+                <div
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 999,
+                    background: GREEN,
+                    border: `2px solid ${INK}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 42,
+                  }}
+                >
+                  <CheckIcon size={22} color="#FFFFFF" strokeWidth={3.5} />
+                </div>
+
+                {/* GO */}
+                <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
+                  <GoTile size={140} textSize={62} radius={26} />
+                  <div
+                    style={{
+                      background: INK,
+                      color: '#FFFFFF',
+                      fontFamily: 'Mono',
+                      fontWeight: 700,
+                      fontSize: 22,
+                      padding: '6px 20px',
+                      borderRadius: 999,
+                      border: `2px solid ${INK}`,
+                      boxShadow: PILL_SHADOW,
+                    }}
+                  >
+                    GO
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {frame >= fwF + 12 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 870,
+                  left: 60,
+                  right: 60,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  opacity: lin(frame, fwF + 12, fwF + 26),
+                }}
+              >
+                <div
+                  style={{
+                    background: GREEN_BG,
+                    color: GREEN_TX,
+                    border: `2px solid ${GREEN_TX}`,
+                    borderRadius: 999,
+                    padding: '12px 26px',
+                    boxShadow: PILL_SHADOW,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    fontFamily: 'Mono',
+                    fontWeight: 700,
+                    fontSize: 24,
+                  }}
+                >
+                  <CheckIcon size={22} color={GREEN_TX} strokeWidth={3.5} />
+                  <span>DIKEMBANGKAN BARENGAN — RILIS MINGGUAN PHP TETAP JALAN</span>
                 </div>
               </div>
             )}
 
             {frame >= stableF - 2 && (
-              <div style={{position: 'absolute', top: 996, left: 60, right: 60, display: 'flex', justifyContent: 'center'}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 980,
+                  left: 60,
+                  right: 60,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  transform: `scale(${0.86 + 0.14 * stableP})`,
+                  opacity: stableP,
+                }}
+              >
                 <div
                   style={{
-                    background: CARD,
-                    border: `3px solid ${AMBER}`,
+                    background: AMBER,
+                    color: INK,
+                    border: `2.5px solid ${INK}`,
                     borderRadius: 999,
-                    padding: '18px 36px',
+                    padding: '14px 32px',
+                    boxShadow: PILL_SHADOW,
                     fontFamily: 'Mono',
                     fontWeight: 700,
-                    fontSize: 27,
-                    color: INK,
-                    boxShadow: CARD_SHADOW,
-                    transform: `scale(${0.7 + 0.3 * stableP})`,
-                    opacity: stableP,
+                    fontSize: 26,
                   }}
                 >
                   STABLE ±6–8 MINGGU LAGI · AWAL 2027
                 </div>
               </div>
             )}
-          </div>
+          </AbsoluteFill>
         )}
 
-        {/* PART B */}
-        {frame >= questionF - 4 && (
-          <div>
+        {/* V14 CLOSING */}
+        {inV14 && (
+          <AbsoluteFill>
+            <div style={{position: 'absolute', top: 215, left: 60, right: 60}}>
+              <Headline
+                frame={f14}
+                size={58}
+                parts={[
+                  {t: 'Tim Rust,', k: 'ink'},
+                  {t: 'Tim Go,', k: 'ink'},
+                  {t: 'atau PHP?', k: 'serifMuted'},
+                ]}
+              />
+            </div>
+
             <div
               style={{
                 position: 'absolute',
-                top: 416,
-                left: 0,
-                right: 0,
-                textAlign: 'center',
-                transform: `scale(${0.85 + 0.15 * logoP})`,
-                opacity: logoP,
+                top: 410,
+                left: 100,
+                width: 880,
+                ...CARD_STYLE,
+                padding: 36,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 24,
+                transform: `scale(${0.92 + 0.08 * closeCardP})`,
+                opacity: closeCardP,
               }}
             >
-              <span style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 110, color: INK}}>DIBEDAH</span>
-              <span style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 110, color: ORANGE}}>_</span>
-              <span
+              {/* DIBEDAH_ wordmark */}
+              <div style={{display: 'flex', alignItems: 'center'}}>
+                <span
+                  style={{
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 84,
+                    color: INK,
+                    letterSpacing: -1,
+                    lineHeight: 1,
+                  }}
+                >
+                  DIBEDAH
+                </span>
+                <span style={{fontFamily: 'Pop', fontWeight: 900, fontSize: 84, color: ORANGE, lineHeight: 1}}>
+                  _
+                </span>
+                <div
+                  style={{
+                    width: 34,
+                    height: 68,
+                    background: ORANGE,
+                    marginLeft: 8,
+                    opacity: blinkOn ? 1 : 0,
+                  }}
+                />
+              </div>
+
+              <div
                 style={{
-                  fontFamily: 'Mono',
-                  fontWeight: 700,
-                  fontSize: 80,
-                  color: ORANGE,
-                  opacity: Math.floor(frame / 16) % 2 === 0 ? 1 : 0.15,
+                  fontFamily: 'Pop',
+                  fontWeight: 900,
+                  fontSize: 54,
+                  color: INK,
+                  letterSpacing: -1,
+                  lineHeight: 1.05,
+                  textAlign: 'center',
                 }}
               >
-                ▊
-              </span>
-            </div>
-
-            <div
-              style={{
-                position: 'absolute',
-                top: 634,
-                left: 60,
-                right: 60,
-                textAlign: 'center',
-                fontFamily: 'Mono',
-                fontWeight: 700,
-                fontSize: 34,
-                color: INK,
-                opacity: lin(frame, questionF, questionF + 12),
-              }}
-            >
-              LO TIM MANA?
-            </div>
-
-            <div
-              style={{
-                position: 'absolute',
-                top: 726,
-                left: 40,
-                right: 40,
-                display: 'flex',
-                justifyContent: 'center',
-                gap: 20,
-              }}
-            >
-              {pollBtns.map((btn, i) => {
-                const bp = spr(frame, questionF + i * 8, 9, 200);
-                return (
-                  <div
-                    key={btn.label}
-                    style={{
-                      background: btn.bg,
-                      color: btn.fg,
-                      border: `3px solid ${btn.border}`,
-                      fontFamily: 'Pop',
-                      fontWeight: 900,
-                      fontSize: 40,
-                      lineHeight: 1.1,
-                      borderRadius: 999,
-                      padding: '20px 30px',
-                      boxShadow: CARD_SHADOW,
-                      transform: `scale(${bp})`,
-                      opacity: bp,
-                    }}
-                  >
-                    {btn.label}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Mascots flanking below the buttons, gentle bobbing */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 866,
-                left: 140,
-                right: 140,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                opacity: lin(frame, questionF + 8, questionF + 24),
-              }}
-            >
-              <div style={{transform: `translateY(${bob}px)`}}>
-                <ElephantIcon width={180} height={150} />
+                Lo tim mana?
               </div>
-              <div style={{transform: `translateY(${-bob}px)`}}>
-                <CrabIcon width={180} height={150} />
+
+              {/* Three pills row */}
+              <div style={{display: 'flex', justifyContent: 'center', gap: 18}}>
+                {pollPills.map((p, i) => {
+                  const pp = spr(f14, fr(0.2) + i * 8, 9, 210);
+                  return (
+                    <div
+                      key={p.label}
+                      style={{
+                        background: p.bg,
+                        color: p.fg,
+                        fontFamily: 'Pop',
+                        fontWeight: 900,
+                        fontSize: 30,
+                        borderRadius: 999,
+                        padding: '14px 28px',
+                        border: `2.5px solid ${INK}`,
+                        boxShadow: PILL_SHADOW,
+                        transform: `scale(${pp})`,
+                        opacity: pp,
+                      }}
+                    >
+                      {p.label}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fake comment pill */}
+              <div
+                style={{
+                  width: '100%',
+                  background: CARD2,
+                  border: `2px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: '18px 28px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 14,
+                  boxSizing: 'border-box',
+                }}
+              >
+                <ChatBubbleIcon size={28} color={MUT} />
+                <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT}}>
+                  tulis di komentar...
+                </span>
+              </div>
+
+              {/* Buttons row */}
+              <div style={{display: 'flex', justifyContent: 'center', gap: 22, marginTop: 4}}>
+                <div
+                  style={{
+                    background: CARD,
+                    color: INK,
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 32,
+                    borderRadius: 999,
+                    padding: '16px 44px',
+                    border: `2.5px solid ${INK}`,
+                    boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                  }}
+                >
+                  Simpan
+                </div>
+                <div
+                  style={{
+                    background: ORANGE,
+                    color: '#FFFFFF',
+                    fontFamily: 'Pop',
+                    fontWeight: 900,
+                    fontSize: 32,
+                    borderRadius: 999,
+                    padding: '16px 44px',
+                    border: `2.5px solid ${INK}`,
+                    boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                  }}
+                >
+                  + Follow
+                </div>
+              </div>
+
+              {/* Flanking mascots */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: -34,
+                  bottom: -52,
+                  transform: `translateY(${bob}px) rotate(-6deg)`,
+                }}
+              >
+                <ElephantIcon width={132} height={110} />
+              </div>
+              <div
+                style={{
+                  position: 'absolute',
+                  right: -34,
+                  bottom: -52,
+                  transform: `translateY(${-bob}px) rotate(6deg)`,
+                }}
+              >
+                <CrabIcon width={132} height={110} />
               </div>
             </div>
-
-            <div
-              style={{
-                position: 'absolute',
-                top: 1060,
-                left: 60,
-                right: 60,
-                textAlign: 'center',
-                fontFamily: 'Mono',
-                fontSize: 24,
-                color: MUT,
-                opacity: lin(frame, questionF + 26, questionF + 44),
-              }}
-            >
-              follow seri DIBEDAH — episode berikutnya: brute force
-            </div>
-          </div>
+          </AbsoluteFill>
         )}
       </AbsoluteFill>
     </Cam>
   );
 };
 
-/* ---------------- ROOT COMP ---------------- */
+/* ---------------- WIPES ---------------- */
 export const Wipes: React.FC = () => {
   const frame = useCurrentFrame();
   const palette = [
-    [ORANGE, CREAM],
+    [ORANGE, BG],
     [INK, ORANGE],
-    [CREAM, INK],
-    [ORANGE_D, CREAM],
-    [INK, CREAM],
+    [BG, INK],
+    [ORANGE_D, BG],
+    [INK, BG],
     [ORANGE, INK],
-    [CREAM, ORANGE],
+    [BG, ORANGE],
   ];
   return (
     <>
@@ -1953,6 +2955,7 @@ export const Wipes: React.FC = () => {
   );
 };
 
+/* ---------------- MAIN ---------------- */
 export const Main: React.FC = () => {
   useFonts();
   const frame = useCurrentFrame();
@@ -1963,20 +2966,20 @@ export const Main: React.FC = () => {
   const ends = [...bs, total];
 
   return (
-    <AbsoluteFill style={{background: CREAM}}>
+    <AbsoluteFill style={{background: BG}}>
       <Audio src={staticFile('mix.wav')} />
-      <Bg frame={frame} />
+      <Bg />
       {scenes.map((S, i) => (
         <Sequence key={i} from={starts[i]} durationInFrames={ends[i] - starts[i]}>
           <S />
         </Sequence>
       ))}
-      <Header frame={frame} />
+      <TopBar frame={frame} />
       <Captions frame={frame} />
       <Wipes />
       <AbsoluteFill
         style={{
-          background: CREAM,
+          background: BG,
           opacity: lin(frame, total - 14, total),
           zIndex: 20,
           pointerEvents: 'none',
