@@ -17,7 +17,7 @@ SEG = [
     "Sehari setelahnya, Laravel Go nyusul. Isinya setara, tapi dibangun murni di atas library bawaan Go, tanpa framework pihak ketiga. Kata Otwell: Rust buat kecepatan maksimal, Go buat yang hampir sama kencang tapi bahasanya simpel dan compile-nya hitungan detik.",
     "Benchmark resmi Laravel, aplikasi dan server yang sama: Laravel Rust tembus 1.774 request per detik. Laravel PHP? Cuma 97. Itu 18 kali lipat.",
     "Tapi jujur-jujuran: di beban normal, latency semua framework mirip-mirip aja. Menangnya Rust di resource: CPU cuma 4 persen dan RAM 16 MB, lawan PHP yang 52 persen CPU dan 134 MB RAM. Artinya biaya server jauh lebih murah, dan tahan lonjakan traffic.",
-    "Laravel PHP mati? Nggak. Otwell janji rilis mingguan PHP tetap jalan, tiga framework ini dikembangkan barengan. Jadi nggak ada alasan rewrite aplikasi lo sekarang. Statusnya masih beta, versi stabilnya baru datang sekitar 6 sampai 8 minggu lagi. Skill Laravel lo sekarang bisa pindah ke bahasa compiled, itu aja udah gede. Lo tim Rust, tim Go, atau tetap PHP?",
+    "Laravel PHP mati? Nggak. Otwell janji rilis mingguan PHP tetap jalan, tiga framework ini dikembangkan barengan. Jadi nggak ada alasan rewrite aplikasi lo sekarang. Statusnya masih beta, versi stabilnya baru datang sekitar 6 sampai 8 minggu lagi. Skill Laravel lo sekarang bisa pindah ke bahasa compiled, itu aja udah gede. Lo tim Rust, tim Go, atau tetap PHP? Tulis jawaban lo di komentar, simpan videonya, dan follow buat episode DIBEDAH berikutnya.",
 ]
 
 # Measure WAV durations and lay out VO segments sequentially
@@ -136,6 +136,9 @@ EVENT_ANCHORS = [
     ("fw_chips", 7, 11),
     ("stable_in", 7, 27),
     ("question_in", 7, 50),
+    ("cta_komen", 7, 58),
+    ("cta_simpan", 7, 63),
+    ("cta_follow", 7, 66),
 ]
 for name, seg_i, idx in EVENT_ANCHORS:
     check_anchor(name, seg_i, idx)
@@ -182,6 +185,9 @@ ev = dict(
     stable_in=S7 + T(7, 27),
     question_in=S7 + T(7, 50),
     logo_in=S7 + T(7, 50),
+    cta_komen=S7 + T(7, 58),
+    cta_simpan=S7 + T(7, 63),
+    cta_follow=S7 + T(7, 66),
     final=DUR - 0.75,
 )
 ev = {k: round(v, 2) for k, v in ev.items()}
@@ -223,6 +229,9 @@ sfx += [dict(t=ev["murah_in"], type="bell", f=523, gain=0.4)]
 # adegan 8
 sfx += [dict(t=ev["fw_chips"] + i * 0.3, type="pop", gain=0.45) for i in range(3)]
 sfx += [dict(t=ev["question_in"] + i * 0.28, type="pop", gain=0.45) for i in range(3)]
+sfx += [dict(t=ev["cta_komen"], type="pop", gain=0.5)]
+sfx += [dict(t=ev["cta_simpan"], type="pop", gain=0.5)]
+sfx += [dict(t=ev["cta_follow"], type="pop", gain=0.55), dict(t=ev["cta_follow"], type="bell", f=659, gain=0.35)]
 sfx += [dict(t=ev["final"], type="sparkle", gain=0.5)]
 
 # caption: frasa per segmen, timing dari word alignment
@@ -234,7 +243,7 @@ PHRASES = [
     ["Sehari setelahnya, Laravel Go nyusul.", "Isinya setara, tapi dibangun murni", "di atas library bawaan Go,", "tanpa framework pihak ketiga.", "Kata Otwell: Rust buat kecepatan maksimal,", "Go buat yang hampir sama kencang", "tapi bahasanya simpel", "dan compile-nya hitungan detik."],
     ["Benchmark resmi Laravel,", "aplikasi dan server yang sama:", "Laravel Rust tembus", "1.774 request per detik.", "Laravel PHP? Cuma 97.", "Itu 18 kali lipat."],
     ["Tapi jujur-jujuran: di beban normal,", "latency semua framework mirip-mirip aja.", "Menangnya Rust di resource:", "CPU cuma 4 persen dan RAM 16 MB,", "lawan PHP yang 52 persen CPU dan 134 MB RAM.", "Artinya biaya server jauh lebih murah,", "dan tahan lonjakan traffic."],
-    ["Laravel PHP mati? Nggak.", "Otwell janji rilis mingguan PHP tetap jalan,", "tiga framework ini dikembangkan barengan.", "Jadi nggak ada alasan", "rewrite aplikasi lo sekarang.", "Statusnya masih beta,", "versi stabilnya baru datang", "sekitar 6 sampai 8 minggu lagi.", "Skill Laravel lo sekarang", "bisa pindah ke bahasa compiled,", "itu aja udah gede.", "Lo tim Rust, tim Go, atau tetap PHP?"],
+    ["Laravel PHP mati? Nggak.", "Otwell janji rilis mingguan PHP tetap jalan,", "tiga framework ini dikembangkan barengan.", "Jadi nggak ada alasan", "rewrite aplikasi lo sekarang.", "Statusnya masih beta,", "versi stabilnya baru datang", "sekitar 6 sampai 8 minggu lagi.", "Skill Laravel lo sekarang", "bisa pindah ke bahasa compiled,", "itu aja udah gede.", "Lo tim Rust, tim Go, atau tetap PHP?", "Tulis jawaban lo di komentar,", "simpan videonya, dan follow", "buat episode DIBEDAH berikutnya."],
 ]
 
 captions = []

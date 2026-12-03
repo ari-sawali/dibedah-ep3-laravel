@@ -1,0 +1,34 @@
+You are editing ONE file: make_cues.py in the current directory (a Python script that generates src/cues.json for a Remotion video). Make ONLY the five changes below. Do not reformat anything else, do not change any other values, and do NOT run the script afterwards (its inputs are not ready yet).
+
+1. In the SEG list, the LAST string (segment 8, starts with "Laravel PHP mati?") currently ends with:
+   ...itu aja udah gede. Lo tim Rust, tim Go, atau tetap PHP?"
+   Append to that string so it ends with:
+   ...itu aja udah gede. Lo tim Rust, tim Go, atau tetap PHP? Tulis jawaban lo di komentar, simpan videonya, dan follow buat episode DIBEDAH berikutnya."
+
+2. In EVENT_ANCHORS, immediately after the line:
+       ("question_in", 7, 50),
+   add these three lines:
+       ("cta_komen", 7, 58),
+       ("cta_simpan", 7, 63),
+       ("cta_follow", 7, 66),
+
+3. In the ev = dict(...) block, immediately after the line:
+       logo_in=S7 + T(7, 50),
+   add these three lines:
+       cta_komen=S7 + T(7, 58),
+       cta_simpan=S7 + T(7, 63),
+       cta_follow=S7 + T(7, 66),
+
+4. In the SFX section under the comment "# adegan 8", immediately after the line:
+   sfx += [dict(t=ev["question_in"] + i * 0.28, type="pop", gain=0.45) for i in range(3)]
+   add these three lines:
+   sfx += [dict(t=ev["cta_komen"], type="pop", gain=0.5)]
+   sfx += [dict(t=ev["cta_simpan"], type="pop", gain=0.5)]
+   sfx += [dict(t=ev["cta_follow"], type="pop", gain=0.55), dict(t=ev["cta_follow"], type="bell", f=659, gain=0.35)]
+
+5. In PHRASES, the LAST segment list (segment 8) currently ends with the phrase:
+       "Lo tim Rust, tim Go, atau tetap PHP?"],
+   Append three more phrases to that list so it ends with:
+       "Lo tim Rust, tim Go, atau tetap PHP?", "Tulis jawaban lo di komentar,", "simpan videonya, dan follow", "buat episode DIBEDAH berikutnya."],
+
+Print "DONE" and a one-line summary when finished.

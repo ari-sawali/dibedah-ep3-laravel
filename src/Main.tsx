@@ -2469,6 +2469,9 @@ const Scene8: React.FC = () => {
   const fwF = fr(cues.ev.fw_chips - segStart);
   const stableF = fr(cues.ev.stable_in - segStart);
   const questionF = fr(cues.ev.question_in - segStart);
+  const komenF = fr(cues.ev.cta_komen - segStart);
+  const simpanF = fr(cues.ev.cta_simpan - segStart);
+  const followF = fr(cues.ev.cta_follow - segStart);
 
   // Part A fades out over 12 frames into questionF
   const partAOp = frame < questionF - 12 ? 1 : lin(frame, questionF - 12, questionF, 1, 0, Easing.linear);
@@ -2482,6 +2485,13 @@ const Scene8: React.FC = () => {
   const inV14 = frame >= questionF;
   const f14 = frame - questionF;
   const closeCardP = spr(f14, 0, 11, 180);
+  const pulse = (at: number, len = 21) => {
+    const p = (frame - at) / len;
+    return p >= 0 && p <= 1 ? Math.sin(p * Math.PI) : 0;
+  };
+  const komenPulse = pulse(komenF);
+  const simpanPulse = pulse(simpanF);
+  const followPulse = pulse(followF);
   const blinkOn = Math.floor(frame / 15) % 2 === 0;
   const pollPills = [
     {label: 'TIM RUST', bg: ORANGE, fg: '#FFFFFF'},
@@ -2825,18 +2835,20 @@ const Scene8: React.FC = () => {
               <div
                 style={{
                   width: '100%',
-                  background: CARD2,
-                  border: `2px solid ${INK}`,
+                  background: komenPulse > 0.4 ? PEACH : CARD2,
+                  border: `${2 + Math.round(komenPulse * 1.5)}px solid ${komenPulse > 0.4 ? ORANGE : INK}`,
                   borderRadius: 999,
                   padding: '18px 28px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 14,
                   boxSizing: 'border-box',
+                  transform: `scale(${1 + 0.045 * komenPulse})`,
+                  boxShadow: komenPulse > 0.05 ? PILL_SHADOW : 'none',
                 }}
               >
-                <ChatBubbleIcon size={28} color={MUT} />
-                <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: MUT}}>
+                <ChatBubbleIcon size={28} color={komenPulse > 0.4 ? ORANGE : MUT} />
+                <span style={{fontFamily: 'Mono', fontWeight: 700, fontSize: 26, color: komenPulse > 0.4 ? INK : MUT}}>
                   tulis di komentar...
                 </span>
               </div>
@@ -2845,7 +2857,7 @@ const Scene8: React.FC = () => {
               <div style={{display: 'flex', justifyContent: 'center', gap: 22, marginTop: 4}}>
                 <div
                   style={{
-                    background: CARD,
+                    background: simpanPulse > 0.4 ? AMBER : CARD,
                     color: INK,
                     fontFamily: 'Pop',
                     fontWeight: 900,
@@ -2854,6 +2866,7 @@ const Scene8: React.FC = () => {
                     padding: '16px 44px',
                     border: `2.5px solid ${INK}`,
                     boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                    transform: `scale(${1 + 0.09 * simpanPulse})`,
                   }}
                 >
                   Simpan
@@ -2868,7 +2881,8 @@ const Scene8: React.FC = () => {
                     borderRadius: 999,
                     padding: '16px 44px',
                     border: `2.5px solid ${INK}`,
-                    boxShadow: '5px 5px 0 rgba(23,20,15,1)',
+                    boxShadow: `${5 + followPulse * 5}px ${5 + followPulse * 5}px 0 rgba(23,20,15,1)`,
+                    transform: `scale(${1 + 0.09 * followPulse})`,
                   }}
                 >
                   + Follow

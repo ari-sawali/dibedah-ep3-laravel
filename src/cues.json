@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "dur": 139.92,
+ "dur": 143.54,
  "vo": [
   {
    "file": "f1.wav",
@@ -40,7 +40,7 @@
   {
    "file": "f8.wav",
    "start": 107.521,
-   "dur": 29.4
+   "dur": 33.019
   }
  ],
  "bounds": [
@@ -79,12 +79,15 @@
   "cpu_in": 92.59,
   "ram_in": 94.31,
   "murah_in": 103.05,
-  "verdict_in": 109.76,
-  "fw_chips": 114.58,
-  "stable_in": 123.08,
-  "question_in": 132.54,
-  "logo_in": 132.54,
-  "final": 139.17
+  "verdict_in": 110.0,
+  "fw_chips": 114.16,
+  "stable_in": 122.06,
+  "question_in": 131.28,
+  "logo_in": 131.28,
+  "cta_komen": 134.68,
+  "cta_simpan": 136.42,
+  "cta_follow": 138.12,
+  "final": 142.79
  },
  "sfx": [
   {
@@ -369,37 +372,58 @@
    "gain": 0.4
   },
   {
-   "t": 114.58,
+   "t": 114.16,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 114.88,
+   "t": 114.46,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 115.17999999999999,
+   "t": 114.75999999999999,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 132.54,
+   "t": 131.28,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 132.82,
+   "t": 131.56,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 133.1,
+   "t": 131.84,
    "type": "pop",
    "gain": 0.45
   },
   {
-   "t": 139.17,
+   "t": 134.68,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 136.42,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 138.12,
+   "type": "pop",
+   "gain": 0.55
+  },
+  {
+   "t": 138.12,
+   "type": "bell",
+   "f": 659,
+   "gain": 0.35
+  },
+  {
+   "t": 142.79,
    "type": "sparkle",
    "gain": 0.5
   }
@@ -632,63 +656,78 @@
   },
   {
    "start": 107.52,
-   "end": 111.02,
+   "end": 110.92,
    "text": "Laravel PHP mati? Nggak."
   },
   {
-   "start": 111.02,
-   "end": 114.58,
+   "start": 110.92,
+   "end": 114.16,
    "text": "Otwell janji rilis mingguan PHP tetap jalan,"
   },
   {
-   "start": 114.58,
-   "end": 117.56,
+   "start": 114.16,
+   "end": 116.94,
    "text": "tiga framework ini dikembangkan barengan."
   },
   {
-   "start": 117.56,
-   "end": 118.82,
+   "start": 116.94,
+   "end": 117.86,
    "text": "Jadi nggak ada alasan"
   },
   {
-   "start": 118.82,
-   "end": 121.24,
+   "start": 117.86,
+   "end": 120.24,
    "text": "rewrite aplikasi lo sekarang."
   },
   {
-   "start": 121.24,
-   "end": 123.08,
+   "start": 120.24,
+   "end": 122.06,
    "text": "Statusnya masih beta,"
   },
   {
-   "start": 123.08,
-   "end": 124.72,
+   "start": 122.06,
+   "end": 123.5,
    "text": "versi stabilnya baru datang"
   },
   {
-   "start": 124.72,
-   "end": 128.0,
+   "start": 123.5,
+   "end": 126.36,
    "text": "sekitar 6 sampai 8 minggu lagi."
   },
   {
-   "start": 128.0,
-   "end": 129.52,
+   "start": 126.36,
+   "end": 127.5,
    "text": "Skill Laravel lo sekarang"
   },
   {
-   "start": 129.52,
-   "end": 131.52,
+   "start": 127.5,
+   "end": 129.58,
    "text": "bisa pindah ke bahasa compiled,"
   },
   {
-   "start": 131.52,
-   "end": 132.54,
+   "start": 129.58,
+   "end": 131.28,
    "text": "itu aja udah gede."
   },
   {
-   "start": 132.54,
-   "end": 136.92,
+   "start": 131.28,
+   "end": 134.68,
    "text": "Lo tim Rust, tim Go, atau tetap PHP?"
+  },
+  {
+   "start": 134.68,
+   "end": 136.42,
+   "text": "Tulis jawaban lo di komentar,"
+  },
+  {
+   "start": 136.42,
+   "end": 138.44,
+   "text": "simpan videonya, dan follow"
+  },
+  {
+   "start": 138.44,
+   "end": 140.54,
+   "text": "buat episode DIBEDAH berikutnya."
   }
  ]
 }

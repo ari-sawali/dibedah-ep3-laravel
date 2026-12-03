@@ -1,0 +1,40 @@
+You are editing ONE file: src/Main.tsx in the current directory (a Remotion composition, React + TypeScript). The file has a component "Scene8" whose Part B is the V14 closing scene: a card with a headline, three poll pills, a fake comment pill ("tulis di komentar..."), and a buttons row ("Simpan" and "+ Follow"). Make ONLY the changes below, inside Scene8 / Part B. Do not touch any other scene or component. Do not reformat unrelated code.
+
+Context you need: cues.json (imported as `cues`) will contain three NEW event times: cues.ev.cta_komen, cues.ev.cta_simpan, cues.ev.cta_follow (absolute seconds). Existing helpers in the file: fr(seconds)->frames, spr(frame, delay, damping, stiffness, mass), lin(...), shake(...). Palette constants include INK, CARD, CARD2, ORANGE, ORANGE_D, AMBER, PEACH, MUT. In Scene8, `frame` is the segment-local frame and `segStart = cues.bounds[6]`; existing code already computes e.g. `const questionF = fr(cues.ev.question_in - segStart);` and Part B uses `const f14 = frame - questionF;`.
+
+Changes:
+
+1. Immediately after the existing line:
+     const questionF = fr(cues.ev.question_in - segStart);
+   add:
+     const komenF = fr(cues.ev.cta_komen - segStart);
+     const simpanF = fr(cues.ev.cta_simpan - segStart);
+     const followF = fr(cues.ev.cta_follow - segStart);
+
+2. Immediately after the existing line:
+     const closeCardP = spr(f14, 0, 11, 180);
+   add:
+     const pulse = (at: number, len = 21) => {
+       const p = (frame - at) / len;
+       return p >= 0 && p <= 1 ? Math.sin(p * Math.PI) : 0;
+     };
+     const komenPulse = pulse(komenF);
+     const simpanPulse = pulse(simpanF);
+     const followPulse = pulse(followF);
+
+3. Fake comment pill (the div containing <ChatBubbleIcon ... /> and the span with text "tulis di komentar..."): make it emphasize when komenPulse is active:
+   - its style background becomes: komenPulse > 0.4 ? PEACH : CARD2
+   - its style border becomes: `${2 + Math.round(komenPulse * 1.5)}px solid ${komenPulse > 0.4 ? ORANGE : INK}`
+   - add to its style: transform: `scale(${1 + 0.045 * komenPulse})`, and boxShadow: komenPulse > 0.05 ? PILL_SHADOW : 'none'
+   - the ChatBubbleIcon color prop becomes: komenPulse > 0.4 ? ORANGE : MUT
+   - the span's color becomes: komenPulse > 0.4 ? INK : MUT
+
+4. "Simpan" button div: add to its style:
+   - transform: `scale(${1 + 0.09 * simpanPulse})`
+   - background becomes: simpanPulse > 0.4 ? AMBER : CARD
+
+5. "+ Follow" button div: add to its style:
+   - transform: `scale(${1 + 0.09 * followPulse})`
+   - boxShadow becomes: `${5 + followPulse * 5}px ${5 + followPulse * 5}px 0 rgba(23,20,15,1)`
+
+Everything must stay a deterministic function of `frame` (no Date/Math.random). After editing, run `npx tsc --noEmit` — note: cues.json does not contain the cta_* keys yet, so a type error mentioning cta_komen/cta_simpan/cta_follow is EXPECTED and acceptable; report any OTHER type errors. Print "DONE" plus a one-line summary.
