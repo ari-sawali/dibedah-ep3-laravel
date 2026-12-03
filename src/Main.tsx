@@ -1396,7 +1396,7 @@ const Scene3: React.FC = () => {
                 <div key={rIdx} style={{display: 'flex', justifyContent: 'center', gap: 20}}>
                   {row.map((label, cIdx) => {
                     const idx = rIdx === 0 ? cIdx : 4 + cIdx;
-                    const p = spr(frame, chips0F + idx * 14, 10, 210);
+                    const p = spr(frame, chips0F + idx * fr(cues.ev.chips_step), 10, 210);
                     const isInertia = label === 'Inertia';
                     return (
                       <div
